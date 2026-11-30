@@ -1,0 +1,10 @@
+{
+  "name": "pi-config",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@chan-mai/oxc-config": "^1.3.0",
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0"
+  }
+}

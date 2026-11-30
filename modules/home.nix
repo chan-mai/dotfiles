@@ -48,7 +48,7 @@ in
   home.file = {
     # skills実体
     ".claude/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/skills";
-    # 共通指示, opencode, pi, Codex側はAGENTS.mdとして参照
+    # 共通指示, opencode, Codex側はAGENTS.mdとして参照
     ".claude/CLAUDE.md".source = link "agents/AGENTS.md";
     ".claude/settings.json".source = link "claude/settings.json";
     ".claude/output-styles".source = link "claude/output-styles";
@@ -58,10 +58,10 @@ in
     ".zprofile".source = link "zsh/zprofile";
     ".gitconfig".source = link "git/gitconfig";
     ".pi/agent/settings.json".source = link "pi/settings.json";
-    ".pi/agent/custom-provider.json".source = link "pi/custom-provider.json";
-    ".pi/agent/extensions/review.ts".source = link "pi/extensions/review.ts";
-    ".pi/agent/extensions/check-comment.ts".source = link "pi/extensions/check-comment.ts";
-    ".pi/agent/AGENTS.md".source = link "agents/AGENTS.md";
+    ".pi/agent/models.json".source = link "pi/models.json";
+    ".pi/agent/extensions/human-ask.ts".source = link "pi/extensions/human-ask.ts";
+    ".pi/agent/extensions/pi-permission-system/config.json".source = link "pi/extensions/pi-permission-system/config.json";
+    ".pi/agent/extensions/pi-permission-classifier/config.json".source = link "pi/extensions/pi-permission-classifier/config.json";
     ".codex/AGENTS.md".source = link "agents/AGENTS.md";
     ".dsh/AGENTS.md".source = link "agents/AGENTS.md";
     # dshプロファイル設定

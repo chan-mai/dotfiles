@@ -4,7 +4,7 @@
 対象はファイル編集ツールで追加されたコメント行
 該当行があればexit 2で差し戻し
 入力はClaude Code, CodexのPostToolUse形式, CursorのafterFileEdit, stop形式
-opencode, piはアダプタがClaude Codeの形式へ変換
+opencodeはアダプタがClaude Codeの形式へ変換
 CursorはafterFileEditで記録, stopのfollowup_messageで差し戻し
 """
 
