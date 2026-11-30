@@ -35,12 +35,14 @@ tasks:
   update:
     desc: "Update flake.lock and apply"
     cmds:
+      - ./packages/dsh-desktop/update.sh
       - nix flake update --flake "{{.FLAKE}}" {{.NIX_GH_OPT}}
       - task: apply
 
   apply:update:
     desc: "Update flake.lock, apply, and push"
     cmds:
+      - ./packages/dsh-desktop/update.sh
       - nix flake update --flake "{{.FLAKE}}" {{.NIX_GH_OPT}}
       - task: apply
       - task: push-flake-lock

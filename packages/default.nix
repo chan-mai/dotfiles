@@ -6,6 +6,7 @@ final: prev: {
   mlx-serve = final.callPackage ./mlx-serve { };
   mozkey = final.callPackage ./mozkey { };
   tisctl = final.callPackage ./tisctl { };
+  dsh-desktop = final.callPackage ./dsh-desktop { };
   # nixpkgs版vlcとの衝突回避
   vlc-bin = final.callPackage ./vlc { };
   # NOTE: nixpkgs#587711マージまでの仮対応
