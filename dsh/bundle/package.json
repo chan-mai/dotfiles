@@ -1,0 +1,13 @@
+{
+  "name": "dsh-dotfiles",
+  "version": "0.0.0",
+  "private": true,
+  "files": [
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

@@ -65,7 +65,6 @@ in
     ".codex/AGENTS.md".source = link "agents/AGENTS.md";
     ".dsh/AGENTS.md".source = link "agents/AGENTS.md";
     # dshプロファイル設定
-    ".dsh/profiles/desktop/cordis.patch.yml".source = link "dsh/cordis.patch.yml";
     ".dsh/profiles/desktop/package.json".source = link "dsh/package.json";
     ".dsh/profiles/desktop/pnpm-workspace.yaml".source = link "dsh/pnpm-workspace.yaml";
     # 追加コメント確認, afterFileEditで記録, stopで差し戻し

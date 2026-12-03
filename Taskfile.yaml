@@ -31,6 +31,15 @@ tasks:
     desc: "Apply nix-darwin / NixOS configuration"
     cmds:
       - sudo {{.SYSTEM}}-rebuild switch --flake "{{.FLAKE}}#{{.HOSTNAME}}" {{.NIX_GH_OPT}}
+      - task: dsh-install
+
+  dsh-install:
+    desc: "Install dsh profile packages"
+    internal: true
+    status:
+      - '[ ! -f "$HOME/.dsh/profiles/desktop/package.json" ]'
+    cmds:
+      - pnpm --dir "$HOME/.dsh/profiles/desktop" install
 
   update:
     desc: "Update flake.lock and apply"

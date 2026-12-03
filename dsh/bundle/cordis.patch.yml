@@ -1,6 +1,3 @@
-# Your patch layer for this dsh profile, applied after every bundle layer:
-# a top-level YAML array of loader patch entries (id-targeted config
-# overrides, disables, and insert lists; `!!js` expressions allowed).
 - id: llm-pi-ai
   name: "@deepseek-ai/dsh-llm-pi-ai"
   config:
@@ -13,7 +10,7 @@
         models:
           - id: gemini/gemini-4-hydrogen
             name: gemini/gemini-4-hydrogen
-            contextWindow: 1114112
+            contextWindow: 1048576
             maxTokens: 65536
             input:
               - text
@@ -25,7 +22,7 @@
               xhigh: xhigh
           - id: gemini/gemini-4-neon
             name: gemini/gemini-4-neon
-            contextWindow: 1114112
+            contextWindow: 1048576
             maxTokens: 65536
             input:
               - text
@@ -41,12 +38,10 @@
             maxTokens: 128000
             input:
               - text
-              - image
             reasoningEfforts:
               off: none
               low: low
               high: high
-              xhigh: xhigh
               max: max
             compat:
               supportsDeveloperRole: false
@@ -157,40 +152,41 @@
             name: Refuseless/deepseek-v4.1-flash-abliterated
             contextWindow: 1048576
             maxTokens: 130000
+            reasoningEfforts:
+              off: none
+              low: low
+              high: high
+              max: max
           - id: Refuseless/glm-5.3-abliterated
             name: Refuseless/glm-5.3-abliterated
             contextWindow: 1048576
             maxTokens: 131072
             reasoningEfforts:
-              off: null
               low: low
-              medium: medium
               high: high
+              max: max
           - id: Refuseless/kimi-k3.1-pro
             name: Refuseless/kimi-k3.1-pro
+            contextWindow: 1048576
+            maxTokens: 1048576
             input:
               - text
               - image
             reasoningEfforts:
-              off: null
               low: low
-              medium: medium
               high: high
+              max: max
           - id: Refuseless/kimi-k3.1-pro-abliterated
             name: Refuseless/kimi-k3.1-pro-abliterated
+            contextWindow: 1048576
+            maxTokens: 1048576
             input:
               - text
               - image
             reasoningEfforts:
-              off: null
               low: low
-              medium: medium
               high: high
-- id: agent-default-model
-  name: "@deepseek-ai/dsh-agent-default-model"
-  config:
-    provider: router
-    model: Refuseless/kimi-k3.1-pro
+              max: max
 - id: ui-chat
   name: "@deepseek-ai/dsh-client-ui-chat"
   config:

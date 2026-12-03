@@ -18,7 +18,15 @@
         "dsh-permission-rules",
         "dsh-plugin-notify-sounds",
         "@huanlin/dsh-plugin-input-history",
-        "dsh-rewind-plugin"
+        "dsh-rewind-plugin",
+        "@vlln/dsh-task-status",
+        "@linxin666/dsh-client-ui-skill-explorer",
+        "@linxin666/dsh-client-ui-web-ui-settings",
+        "@tt-a1i/archify-dsh",
+        "dsh-md-rendering",
+        "dsh-git-review",
+        "@dsh-plugin/dsh-monaco",
+        "dsh-dotfiles"
       ]
     }
   },
@@ -32,6 +40,14 @@
     "dsh-permission-rules": "^0.8.8",
     "dsh-plugin-notify-sounds": "^1.9.7",
     "@huanlin/dsh-plugin-input-history": "^0.4.2",
-    "dsh-rewind-plugin": "^0.25.0"
+    "dsh-rewind-plugin": "^0.25.0",
+    "@vlln/dsh-task-status": "^0.3.1",
+    "@linxin666/dsh-client-ui-skill-explorer": "0.4.21",
+    "@linxin666/dsh-client-ui-web-ui-settings": "0.4.21",
+    "@tt-a1i/archify-dsh": "^1.2.0",
+    "dsh-md-rendering": "https://github.com/kuraneko1/dsh-mobile-maxxing/releases/download/v1.0.9/dsh-md-rendering-0.1.4.tgz",
+    "dsh-git-review": "^0.1.8",
+    "@dsh-plugin/dsh-monaco": "0.2.0-dev.45439858583",
+    "dsh-dotfiles": "link:/Users/mq1/dotfiles/dsh/bundle"
   }
 }
