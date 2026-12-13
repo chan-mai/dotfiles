@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, nixpkgs-blender, ... }:
 
 {
   imports = [ ./mozkey.nix ];
@@ -23,7 +23,7 @@
     worker-build
     # GUI
     appcleaner
-    blender
+    nixpkgs-blender.legacyPackages.${pkgs.stdenv.hostPlatform.system}.blender
     chatgpt
     cloudflare-warp
     code-cursor
