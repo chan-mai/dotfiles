@@ -81,4 +81,8 @@
     noto-fonts-cjk-sans
     source-han-code-jp
   ];
+
+  programs.zsh.shellInit = ''
+    export ZDOTDIR="$HOME/.config/zsh"
+  '';
 }

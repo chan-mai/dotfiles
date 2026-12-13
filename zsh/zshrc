@@ -16,3 +16,6 @@ PROMPT='%~${vcs_info_msg_0_} %# '
 
 source "$HOME/dotfiles/zsh/tools/dotfiles.zsh"
 [ -f "$HOME/.secrets.zsh" ] && source "$HOME/.secrets.zsh"
+
+# インストーラ追記分, 自身の再読込除外
+[[ -f "$HOME/.zshrc" && ! "$HOME/.zshrc" -ef "${ZDOTDIR:-$HOME}/.zshrc" ]] && . "$HOME/.zshrc"

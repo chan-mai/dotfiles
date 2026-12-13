@@ -1,1 +1,2 @@
-
+# インストーラ追記分, 自身の再読込除外
+[[ -f "$HOME/.zprofile" && ! "$HOME/.zprofile" -ef "${ZDOTDIR:-$HOME}/.zprofile" ]] && . "$HOME/.zprofile"

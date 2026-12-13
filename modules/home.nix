@@ -53,9 +53,10 @@ in
     ".claude/settings.json".source = link "claude/settings.json";
     ".claude/output-styles".source = link "claude/output-styles";
     ".claude/agents".source = link "claude/agents";
-    ".zshrc".source = link "zsh/zshrc";
-    ".zshenv".source = link "zsh/zshenv";
-    ".zprofile".source = link "zsh/zprofile";
+    # ZDOTDIR, ~/.zshrc等は(nix管理外の)インストーラ追記用
+    ".config/zsh/.zshrc".source = link "zsh/zshrc";
+    ".config/zsh/.zshenv".source = link "zsh/zshenv";
+    ".config/zsh/.zprofile".source = link "zsh/zprofile";
     ".gitconfig".source = link "git/gitconfig";
     ".pi/agent/settings.json".source = link "pi/settings.json";
     ".pi/agent/models.json".source = link "pi/models.json";
