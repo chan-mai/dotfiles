@@ -7,11 +7,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "dsh-desktop";
-  version = "0.2.2-rc.5";
+  version = "0.3.0-rc.1";
 
   src = fetchurl {
     url = "https://download.deepseek.com/desktop/dsh-latest-macos-arm64.dmg";
-    hash = "sha256-olfe0/vLkhHV6gMpzsaKB7vQWlyqpz/UZpPAKqAsUuk=";
+    hash = "sha256-EN5pT1MFZFHfq4zHOrB86Ah1mu0Lc6C1fy15ej8B7uw=";
   };
 
   nativeBuildInputs = [ undmg ];
