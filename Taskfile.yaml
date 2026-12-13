@@ -32,6 +32,34 @@ tasks:
     cmds:
       - sudo {{.SYSTEM}}-rebuild switch --flake "{{.FLAKE}}#{{.HOSTNAME}}" {{.NIX_GH_OPT}}
       - task: dsh-install
+      - task: chrome-restart
+
+  # Sad Tab回避用
+  chrome-restart:
+    desc: "Restart Chrome when running version differs from installed"
+    internal: true
+    platforms: [darwin]
+    cmds:
+      - |
+        APP="/Applications/Nix Apps/Google Chrome.app"
+        PID=$(pgrep -x "Google Chrome" | head -n1)
+        [ -n "$PID" ] || exit 0
+        RUNNING=$(lsof -p "$PID" 2>/dev/null | grep -o 'Framework\.framework/Versions/[0-9.]*' | head -n1 | sed 's|.*/||')
+        INSTALLED=$(defaults read "$APP/Contents/Info" CFBundleShortVersionString 2>/dev/null)
+        if [ -z "$RUNNING" ] || [ -z "$INSTALLED" ] || [ "$RUNNING" = "$INSTALLED" ]; then
+          exit 0
+        fi
+        echo "Restarting Chrome ($RUNNING -> $INSTALLED)"
+        osascript -e 'quit app "Google Chrome"'
+        for _ in $(seq 100); do
+          kill -0 "$PID" 2>/dev/null || break
+          sleep 0.1
+        done
+        if kill -0 "$PID" 2>/dev/null; then
+          echo "Chrome did not quit, restart it manually" >&2
+          exit 0
+        fi
+        open -a "$APP" --args --restore-last-session
 
   dsh-install:
     desc: "Install dsh profile packages"
