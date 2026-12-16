@@ -65,6 +65,7 @@ let
       inherit (github.nanaism.yomiyasu) yomiyasu;
       inherit (github.ikora128.stop-ai-slop-jp) stop-ai-slop-jp;
       inherit (github.marycache.imozuru) imozuru;
+      api-error-design = ../agents/skills/api-error-design;
     };
 in
 {

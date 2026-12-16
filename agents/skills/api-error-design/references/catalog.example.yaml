@@ -1,0 +1,54 @@
+# エラーカタログ例, サーバー/クライアント型/i18nチェックの生成元
+# status: HTTPステータス
+# public: 外部公開の有無(既定false)
+# public_as: 外部向けに置き換える公開コード
+# params: 公開するパラメータと型
+
+validation.failed:
+  status: 422
+  public: true
+
+validation.too_long:
+  status: 422
+  public: true
+  params: { max: int }
+
+validation.required:
+  status: 422
+  public: true
+
+billing.card_declined:
+  status: 402
+  public: true
+  params: { decline_code: string }
+
+auth.invalid_credentials:
+  status: 401
+  public: true
+
+# 内部コード, アカウント列挙対策で公開コードに集約
+auth.user_not_found:
+  public_as: auth.invalid_credentials
+
+auth.password_mismatch:
+  public_as: auth.invalid_credentials
+
+# 上流障害, 詳細を隠蔽
+registry.upstream_timeout:
+  public_as: internal.unavailable
+
+internal.unavailable:
+  status: 503
+  public: true
+
+internal.unexpected:
+  status: 500
+  public: true
+
+# 開示先ごとの指定例
+partner.quota_exceeded:
+  status: 429
+  public:
+    default: internal.unavailable
+    partner: partner.quota_exceeded
+  params: { reset_at: datetime }
