@@ -6,7 +6,7 @@
 
 let
   dotfiles = "${config.home.homeDirectory}/dotfiles";
-  # リポジトリ内ファイルへの直接リンク, 編集が即時反映
+  # レポジトリ内ファイルへの直接リンク, 編集が即時反映
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
   # diffview.nvim保守版フォーク
   diffview-plus = pkgs.vimUtils.buildVimPlugin {

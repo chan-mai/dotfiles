@@ -24,7 +24,7 @@ system/nixos/     NixOS flake
   kumo/           ホスト固有設定
 ```
 
-ツール設定はhome-managerがホームディレクトリへシンボリックリンクを作成する。リポジトリ内のファイルを編集すると再適用なしで反映される(はず)
+ツール設定はhome-managerがホームディレクトリへシンボリックリンクを作成する。レポジトリ内のファイルを編集すると再適用なしで反映される(はず)
 
 ## 適用
 
@@ -39,4 +39,3 @@ macOSは`darwin-rebuild`, NixOSは`nixos-rebuild`をホスト名で実行する�
 ```sh
 task update
 ```
-

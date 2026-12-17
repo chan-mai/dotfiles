@@ -7,7 +7,7 @@
 
 let
   dotfiles = "/Users/mq1/dotfiles";
-  # リポジトリ内ファイルへの直接リンク, 編集が即時反映
+  # レポジトリ内ファイルへの直接リンク, 編集が即時反映
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
 in
 {

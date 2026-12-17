@@ -46,7 +46,7 @@ description: Webアプリケーションを新規構築する際の構成と手�
 
 ### 2. バージョンの取得
 
-`https://registry.npmjs.org/<package>`から各パッケージの`dist-tags.latest`を取得し、`pnpm-workspace.yaml`の`catalog`へ固定バージョンで記載します。`package.json`からは`catalog:`で参照します。Node.jsおよびpnpmのバージョンは`node --version`と`pnpm --version`で確認し、`engines`と`packageManager`へ記載します。CIで使用するGitHub Actionsには各リポジトリにおける最新リリースのメジャーバージョンタグを指定します。
+`https://registry.npmjs.org/<package>`から各パッケージの`dist-tags.latest`を取得し、`pnpm-workspace.yaml`の`catalog`へ固定バージョンで記載します。`package.json`からは`catalog:`で参照します。Node.jsおよびpnpmのバージョンは`node --version`と`pnpm --version`で確認し、`engines`と`packageManager`へ記載します。CIで使用するGitHub Actionsには各レポジトリにおける最新リリースのメジャーバージョンタグを指定します。
 
 完了条件として、全依存パッケージが`catalog`へ固定バージョンで記載され、テンプレート内の`<latest major>`がすべて置換されている必要があります。
 
