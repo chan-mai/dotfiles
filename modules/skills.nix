@@ -66,6 +66,7 @@ let
       inherit (github.ikora128.stop-ai-slop-jp) stop-ai-slop-jp;
       inherit (github.marycache.imozuru) imozuru;
       api-error-design = ../agents/skills/api-error-design;
+      ui-design = ../agents/skills/ui-design;
     };
 in
 {
