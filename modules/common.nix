@@ -37,6 +37,7 @@
     mkcert
     mysql84
     nil
+    nixfmt
     nodejs_26
     opencode
     osv-scanner
@@ -50,10 +51,13 @@
     python3
     rdap
     ripgrep
+    ruff
     rustup
+    shfmt
     sops
     sshpass
     ssm-session-manager-plugin
+    stylua
     terraform
     terraform-ls
     typescript-language-server

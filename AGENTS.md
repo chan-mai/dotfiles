@@ -16,4 +16,4 @@ nix-darwin(macOS)とNixOSの設定をhome-managerと併せて管理するレポ�
 - ホームディレクトリへの設定ファイル配置, Nixからのレポジトリ内ファイル参照: `docs/agents/rules/files.md`
 - 変更の検証, 設定の適用, flake.lockの更新: `docs/agents/rules/testing.md`
 - APIキー等の秘密情報の扱い: `docs/agents/rules/security.md`
-- コミット, ファイル命名, コメント記述: `docs/agents/rules/workflow.md`
+- コミット, ファイル命名, コメント記述, コード整形: `docs/agents/rules/workflow.md`

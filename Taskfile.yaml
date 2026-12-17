@@ -27,6 +27,19 @@ tasks:
     cmds:
       - code ~/dotfiles
 
+  fmt:
+    desc: "Format tracked Nix, shell, Lua and Python files"
+    dir: "{{.ROOT_DIR}}"
+    vars:
+      # herdr管理, 再インストール時上書き
+      EXCLUDE: ":!agents/hooks/herdr-*"
+    cmds:
+      - git ls-files -z '*.nix' | xargs -0 -r nixfmt --width=140
+      - git ls-files -z '*.sh' '{{.EXCLUDE}}' | xargs -0 -r shfmt -w
+      - git ls-files -z '*.zsh' 'zsh/z*' | xargs -0 -r shfmt -w -ln zsh
+      - git ls-files -z '*.lua' | xargs -0 -r stylua
+      - git ls-files -z '*.py' '{{.EXCLUDE}}' | xargs -0 -r ruff format
+
   apply:
     desc: "Apply nix-darwin / NixOS configuration"
     cmds:
