@@ -29,7 +29,7 @@ git update-ref "$name" "$commit"
 git update-ref refs/review/latest "$commit"
 
 git for-each-ref --sort=-refname --format='%(refname)' 'refs/review/2*' |
-  tail -n +$((keep + 1)) |
-  while read -r ref; do git update-ref -d "$ref"; done
+	tail -n +$((keep + 1)) |
+	while read -r ref; do git update-ref -d "$ref"; done
 
 exit 0

@@ -16,10 +16,13 @@
     gh
     go
     go-task
-    (google-cloud-sdk.withExtraComponents (with google-cloud-sdk.components; [
-      beta
-      config-connector
-    ]))
+    (google-cloud-sdk.withExtraComponents (
+      with google-cloud-sdk.components;
+      [
+        beta
+        config-connector
+      ]
+    ))
     herdr
     # 応答文検査hook用
     ja-prose-python

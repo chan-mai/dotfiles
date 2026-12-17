@@ -5,7 +5,7 @@ HISTSIZE=100000
 SAVEHIST=100000
 
 # /etc/zshrcのprompt suse解除
-(( $+functions[prompt] )) && prompt off
+(($+functions[prompt])) && prompt off
 autoload -Uz vcs_info add-zsh-hook
 zstyle ':vcs_info:*' enable git
 zstyle ':vcs_info:git:*' formats ' (%b)'

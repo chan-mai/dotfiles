@@ -13,7 +13,27 @@ import os
 import re
 import sys
 
-SLASH = {'.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.vue', '.rs', '.go', '.java', '.kt', '.swift', '.c', '.h', '.cpp', '.css', '.scss', '.tsp', '.jsonc'}
+SLASH = {
+	'.ts',
+	'.tsx',
+	'.js',
+	'.jsx',
+	'.mjs',
+	'.cjs',
+	'.vue',
+	'.rs',
+	'.go',
+	'.java',
+	'.kt',
+	'.swift',
+	'.c',
+	'.h',
+	'.cpp',
+	'.css',
+	'.scss',
+	'.tsp',
+	'.jsonc',
+}
 HASH = {'.py', '.sh', '.zsh', '.bash', '.rb', '.yml', '.yaml', '.toml', '.nix', '.tf'}
 DASH = {'.sql', '.lua'}
 NAMES = {'Dockerfile': HASH, 'Taskfile': HASH}

@@ -13,8 +13,26 @@ import subprocess
 import sys
 
 EXTS = {
-	'.ts', '.tsx', '.js', '.mjs', '.cjs', '.vue', '.md', '.tsp', '.py', '.rs',
-	'.go', '.java', '.kt', '.swift', '.rb', '.sh', '.yml', '.yaml', '.toml', '.txt',
+	'.ts',
+	'.tsx',
+	'.js',
+	'.mjs',
+	'.cjs',
+	'.vue',
+	'.md',
+	'.tsp',
+	'.py',
+	'.rs',
+	'.go',
+	'.java',
+	'.kt',
+	'.swift',
+	'.rb',
+	'.sh',
+	'.yml',
+	'.yaml',
+	'.toml',
+	'.txt',
 }
 
 JP = re.compile(r'[ぁ-んァ-ヶ一-龠]')
@@ -92,7 +110,10 @@ def added_lines(cwd):
 	try:
 		diff = subprocess.run(
 			['git', 'diff', 'HEAD', '--unified=0'],
-			capture_output=True, text=True, cwd=cwd, timeout=30,
+			capture_output=True,
+			text=True,
+			cwd=cwd,
+			timeout=30,
 		)
 	except Exception:
 		return lines
@@ -108,7 +129,10 @@ def added_lines(cwd):
 	try:
 		ls = subprocess.run(
 			['git', 'ls-files', '--others', '--exclude-standard'],
-			capture_output=True, text=True, cwd=cwd, timeout=30,
+			capture_output=True,
+			text=True,
+			cwd=cwd,
+			timeout=30,
 		)
 		for f in ls.stdout.splitlines():
 			if not ok_ext(f):

@@ -3,5 +3,5 @@
 #   dotfiles apply
 #   dotfiles apply:update
 function dotfiles() {
-  task --dir "$HOME/dotfiles" "$@"
+	task --dir "$HOME/dotfiles" "$@"
 }

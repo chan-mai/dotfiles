@@ -345,20 +345,21 @@ in
       }
     ''
     # 既定style.cssのアイコン指定を再定義
-    + pkgs.lib.concatMapStrings
-      (n: ''
-        #${n} {
-          background-image: image(url("${pkgs.wlogout}/share/wlogout/icons/${n}.png"));
-        }
-      '')
-      [
-        "lock"
-        "logout"
-        "suspend"
-        "hibernate"
-        "shutdown"
-        "reboot"
-      ];
+    +
+      pkgs.lib.concatMapStrings
+        (n: ''
+          #${n} {
+            background-image: image(url("${pkgs.wlogout}/share/wlogout/icons/${n}.png"));
+          }
+        '')
+        [
+          "lock"
+          "logout"
+          "suspend"
+          "hibernate"
+          "shutdown"
+          "reboot"
+        ];
   };
 
   xdg.configFile."nwg-dock-hyprland/style.css".text = ''
@@ -393,4 +394,3 @@ in
     }
   '';
 }
-

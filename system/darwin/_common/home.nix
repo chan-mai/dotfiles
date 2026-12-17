@@ -20,10 +20,9 @@ in
 
   home.file = {
     # 1Password SSHエージェント, 空白なしパス
-    ".1password/agent.sock".source = config.lib.file.mkOutOfStoreSymlink
-      "/Users/mq1/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";
-    "Library/Application Support/com.mitchellh.ghostty/config.ghostty".source =
-      link "ghostty/config.ghostty";
+    ".1password/agent.sock".source =
+      config.lib.file.mkOutOfStoreSymlink "/Users/mq1/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock";
+    "Library/Application Support/com.mitchellh.ghostty/config.ghostty".source = link "ghostty/config.ghostty";
   };
 
   # AACSキーDB導入, 日次更新でfetchurl不可

@@ -8,12 +8,12 @@ latest_url="https://download.deepseek.com/desktop/dsh-latest-macos-arm64.dmg"
 headers=$(curl -sI "$latest_url")
 version=""
 if [[ $headers =~ filename=\"deepseek-harness-([^\"]+)-mac-arm64\.dmg\" ]]; then
-  version=${BASH_REMATCH[1]}
+	version=${BASH_REMATCH[1]}
 fi
 
 if [ -z "$version" ]; then
-  echo "error: failed to detect latest version" >&2
-  exit 1
+	echo "error: failed to detect latest version" >&2
+	exit 1
 fi
 
 echo "latest version: $version"
@@ -22,8 +22,8 @@ echo "latest version: $version"
 current=$(sed -n -E 's/.*version = "([^"]+)".*/\1/p' default.nix)
 
 if [ "$version" = "$current" ]; then
-  echo "already up to date"
-  exit 0
+	echo "already up to date"
+	exit 0
 fi
 
 echo "updating: $current -> $version"
