@@ -20,6 +20,22 @@
         "type": "github"
       }
     },
+    "dotfiles-assets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797589216,
+        "narHash": "sha256-KphMurAowK/UOeFaEC1qABqfwbhr9qJx3xOKdtTYHC8=",
+        "owner": "chan-mai",
+        "repo": "dotfiles-assets",
+        "rev": "c38de14e023da8934c2955c36cfacc5f096e4f59",
+        "type": "github"
+      },
+      "original": {
+        "owner": "chan-mai",
+        "repo": "dotfiles-assets",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -96,6 +112,7 @@
     "root": {
       "inputs": {
         "agents-nix": "agents-nix",
+        "dotfiles-assets": "dotfiles-assets",
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
         "nixpkgs": "nixpkgs",

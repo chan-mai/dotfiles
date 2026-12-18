@@ -43,11 +43,11 @@
     "dotfiles-assets": {
       "flake": false,
       "locked": {
-        "lastModified": 1791913528,
-        "narHash": "sha256-w65XzS1vwejO2roHsB0YR4nBxOoe3kLzO5IxL0+qkSc=",
+        "lastModified": 1797589216,
+        "narHash": "sha256-KphMurAowK/UOeFaEC1qABqfwbhr9qJx3xOKdtTYHC8=",
         "owner": "chan-mai",
         "repo": "dotfiles-assets",
-        "rev": "4e59c2dba6cfe1e2a342cebb3332bdc37032e994",
+        "rev": "c38de14e023da8934c2955c36cfacc5f096e4f59",
         "type": "github"
       },
       "original": {

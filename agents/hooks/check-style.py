@@ -37,8 +37,24 @@ EXTS = {
 
 JP = re.compile(r'[ぁ-んァ-ヶ一-龠]')
 
-# 検査器自身のパターン定義と規則文書(AGENTS.md, output style)を除外
-EXCLUDE = re.compile(r'(^|/)(agents/(hooks/|tools/|AGENTS\.md$)|claude/output-styles/)')
+# 検査器, 規則文書, 本人の文章例を除外
+EXCLUDE = re.compile(r'(^|/)(agents/(hooks/|tools/|AGENTS\.md$|skills/personal-vocabulary/)|claude/output-styles/)')
+
+# 本人が使わない語(README, --stdin対象), dotfiles-assets(private)
+VOCAB_PATH = os.path.expanduser('~/.agents/skills/personal-vocabulary/vocab.json')
+
+
+def load_vocab():
+	try:
+		with open(VOCAB_PATH, encoding='utf-8') as f:
+			return [(e['name'], re.compile(e['pattern'])) for e in json.load(f)]
+	except FileNotFoundError:
+		return []
+
+
+VOCAB = load_vocab()
+
+README = re.compile(r'(^|/)README[^/]*\.md$', re.IGNORECASE)
 
 # 比喩・擬人化・口語の禁止語(発生した違反で拡充する)
 BANNED = [
@@ -162,6 +178,8 @@ def check(lines):
 		for name, pat in PUNCT:
 			if pat.search(text):
 				findings.append((path, name, text))
+		if README.search(path):
+			findings.extend(check_vocab(path, text))
 		if not text.lstrip().startswith('|') and 'http' not in text and '@ts-expect-error' not in text and SPACE.search(text):
 			findings.append((path, '日本語とASCII間にスペースを入れない', text))
 		if COMMENT_LINE.match(text) and not path.endswith('.md'):
@@ -169,6 +187,20 @@ def check(lines):
 				if pat.search(text):
 					findings.append((path, name, text))
 	return findings
+
+
+def check_vocab(path, text):
+	return [(path, name, text) for name, pat in VOCAB if pat.search(text)]
+
+
+# PR本文等のファイル外の文章用
+def check_stdin():
+	findings = []
+	for text in sys.stdin.read().splitlines():
+		findings.extend(check_vocab('stdin', text))
+	for _, name, text in findings:
+		print(f'- [{name}] {text.strip()[:120]}')
+	return 1 if findings else 0
 
 
 def self_test():
@@ -180,6 +212,10 @@ def self_test():
 		('a.ts', '// 有効にした場合の低下は実測で約17%'),
 		('a.md', '`concurrencyKey`がnullのジョブには適用されません。'),
 		('a.md', '入口と出口の人口'),
+		('docs/a.md', 'このライブラリを使用する'),
+		('agents/skills/personal-vocabulary/references/pr.md', '2025.3.0でisRootが消えるらしいので爆破'),
+		('README.md', 'このレポジトリはバックアップを取るためのものです。'),
+		('README.md', '使用量を表示する'),
 	]
 	ng = [
 		('a.ts', '// 満タンのキーは含めない'),
@@ -195,6 +231,12 @@ def self_test():
 		('a.ts', '// 反映が遅れるため, 再取得'),
 		('a.md', '登録用の口を追加'),
 	]
+	if VOCAB:
+		ng += [
+			('README.md', 'このライブラリを使用する'),
+			('docs/README.ja.md', '様々な環境で動作する'),
+			('README.md', 'セキュリティの観点から推奨する'),
+		]
 	bad = [t for t in ok if check([t])]
 	missed = [t for t in ng if not check([t])]
 	print('false positives:', bad)
@@ -205,6 +247,8 @@ def self_test():
 def main():
 	if '--test' in sys.argv:
 		return self_test()
+	if '--stdin' in sys.argv:
+		return check_stdin()
 	try:
 		payload = json.load(sys.stdin)
 	except Exception:

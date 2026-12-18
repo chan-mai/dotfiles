@@ -24,6 +24,7 @@
 
 - 外部skillは`modules/skills.nix`で`agents-nix`のinputから参照
 - 自作skillは`agents/skills/<name>`へ配置し、`modules/skills.nix`から参照
+- 本人の文章や語彙を含むskill(`personal-vocabulary`)は非公開レポジトリのdotfiles-assetsの`skills/<name>`へ配置し、`modules/skills.nix`からinputの`dotfiles-assets`経由で参照
 
 ## OS間の共有
 

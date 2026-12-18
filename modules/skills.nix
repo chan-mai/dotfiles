@@ -1,5 +1,6 @@
 {
   agents-nix,
+  dotfiles-assets,
   lib,
   pkgs,
   ...
@@ -64,6 +65,7 @@ let
     inherit (github.ikora128.stop-ai-slop-jp) stop-ai-slop-jp;
     inherit (github.marycache.imozuru) imozuru;
     api-error-design = ../agents/skills/api-error-design;
+    personal-vocabulary = "${dotfiles-assets}/skills/personal-vocabulary";
     ui-design = ../agents/skills/ui-design;
     web-app-setup = ../agents/skills/web-app-setup;
   };
