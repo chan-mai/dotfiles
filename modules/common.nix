@@ -42,10 +42,8 @@
     nil
     nixfmt
     nodejs_26
-    opencode
     osv-scanner
     oxipng
-    pi-coding-agent
     pnpm
     poppler-utils
     postgresql

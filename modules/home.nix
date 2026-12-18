@@ -48,7 +48,7 @@ in
   home.file = {
     # skills実体
     ".claude/skills".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/skills";
-    # 共通指示, opencode, Codex側はAGENTS.mdとして参照
+    # 共通指示, Codex側はAGENTS.mdとして参照
     ".claude/CLAUDE.md".source = link "agents/AGENTS.md";
     ".claude/settings.json".source = link "claude/settings.json";
     ".claude/output-styles".source = link "claude/output-styles";
@@ -58,11 +58,6 @@ in
     ".config/zsh/.zshenv".source = link "zsh/zshenv";
     ".config/zsh/.zprofile".source = link "zsh/zprofile";
     ".gitconfig".source = link "git/gitconfig";
-    ".pi/agent/settings.json".source = link "pi/settings.json";
-    ".pi/agent/models.json".source = link "pi/models.json";
-    ".pi/agent/extensions/human-ask.ts".source = link "pi/extensions/human-ask.ts";
-    ".pi/agent/extensions/pi-permission-system/config.json".source = link "pi/extensions/pi-permission-system/config.json";
-    ".pi/agent/extensions/pi-permission-classifier/config.json".source = link "pi/extensions/pi-permission-classifier/config.json";
     ".codex/AGENTS.md".source = link "agents/AGENTS.md";
     ".dsh/AGENTS.md".source = link "agents/AGENTS.md";
     # dshプロファイル設定
@@ -99,10 +94,4 @@ in
   xdg.configFile."nvim/lua/config".source = link "nvim/lua/config";
 
   xdg.configFile."git/ignore".source = link "git/ignore";
-  # ファイル単位リンク, node_modules等の実行時生成物はopencode管理
-  xdg.configFile."opencode/AGENTS.md".source = link "agents/AGENTS.md";
-  xdg.configFile."opencode/plugins/check-style.js".source = link "agents/hooks/opencode-check-style.js";
-  xdg.configFile."opencode/plugins/check-comment.js".source = link "agents/hooks/opencode-check-comment.js";
-  xdg.configFile."opencode/opencode.jsonc".source = link "opencode/opencode.jsonc";
-  xdg.configFile."opencode/tui.json".source = link "opencode/tui.json";
 }

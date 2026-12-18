@@ -29,7 +29,6 @@
     code-cursor
     prismlauncher
     slack
-    zed-editor
     zoom-us
   ];
 }
