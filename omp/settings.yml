@@ -40,3 +40,4 @@ statusLine:
   sessionAccent: true
   transparent: false
   separator: slash
+modelPreset: ollama
