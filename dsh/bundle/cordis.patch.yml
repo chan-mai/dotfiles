@@ -38,6 +38,7 @@
             maxTokens: 128000
             input:
               - text
+              - image
             reasoningEfforts:
               off: none
               low: low
@@ -48,7 +49,7 @@
           - id: mistral/zai-glm-5-3
             name: mistral/zai-glm-5-3
             contextWindow: 1048576
-            maxTokens: 131072
+            maxTokens: 128000
             input:
               - text
             reasoningEfforts:
@@ -60,7 +61,7 @@
           - id: mistral/zai-glm-5-3-flash
             name: mistral/zai-glm-5-3-flash
             contextWindow: 1048576
-            maxTokens: 131072
+            maxTokens: 128000
             input:
               - text
               - image
@@ -72,7 +73,7 @@
               supportsDeveloperRole: false
           - id: openai/gpt-6.2-astra
             name: openai/gpt-6.2-astra
-            contextWindow: 922000
+            contextWindow: 1050000
             maxTokens: 128000
             input:
               - text
@@ -85,7 +86,7 @@
               max: max
           - id: openai/gpt-6.2-sol
             name: openai/gpt-6.2-sol
-            contextWindow: 922000
+            contextWindow: 1050000
             maxTokens: 128000
             input:
               - text
@@ -151,7 +152,10 @@
           - id: Refuseless/deepseek-v4.1-flash-abliterated
             name: Refuseless/deepseek-v4.1-flash-abliterated
             contextWindow: 1048576
-            maxTokens: 130000
+            maxTokens: 131072
+            input:
+              - text
+              - image
             reasoningEfforts:
               off: none
               low: low
@@ -161,6 +165,8 @@
             name: Refuseless/glm-5.3-abliterated
             contextWindow: 1048576
             maxTokens: 131072
+            input:
+              - text
             reasoningEfforts:
               low: low
               high: high
@@ -168,7 +174,7 @@
           - id: Refuseless/kimi-k3.1-pro
             name: Refuseless/kimi-k3.1-pro
             contextWindow: 1048576
-            maxTokens: 1048576
+            maxTokens: 131072
             input:
               - text
               - image
@@ -179,7 +185,7 @@
           - id: Refuseless/kimi-k3.1-pro-abliterated
             name: Refuseless/kimi-k3.1-pro-abliterated
             contextWindow: 1048576
-            maxTokens: 1048576
+            maxTokens: 131072
             input:
               - text
               - image
