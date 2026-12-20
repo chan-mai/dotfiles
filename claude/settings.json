@@ -1,9 +1,4 @@
 {
-  "apiKeyHelper": ". \"$HOME/.secrets.zsh\" && printf '%s' \"$BIFROST_API_KEY\"",
-  "env": {
-    "ANTHROPIC_BASE_URL": "https://llm.nq2.day/anthropic",
-    "CLAUDE_CODE_MAX_CONTEXT_TOKENS": "1114112"
-  },
   "attribution": {
     "commit": "",
     "pr": "",
@@ -262,7 +257,6 @@
     ]
   },
   "enabledPlugins": {
-    "vercel@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
     "figma@claude-plugins-official": true,
     "gopls-lsp@claude-plugins-official": true
@@ -277,41 +271,6 @@
   },
   "outputStyle": "japanese-prose",
   "effortLevel": "xhigh",
-  "modelSettings": {
-    "mistral/deepseek-v4-1-flash-1017": {
-      "autoCompactWindow": 1048576
-    },
-    "mistral/zai-glm-5-3": {
-      "autoCompactWindow": 1048576
-    },
-    "mistral/zai-glm-5-3-flash": {
-      "autoCompactWindow": 1048576
-    },
-    "openai/gpt-6.2-astra": {
-      "autoCompactWindow": 922000
-    },
-    "openai/gpt-6.2-sol": {
-      "autoCompactWindow": 922000
-    },
-    "sarashina.ai/sarashina3-mini": {
-      "autoCompactWindow": 128000
-    },
-    "sarashina.ai/sarashina3.2-mini-thinking": {
-      "autoCompactWindow": 128000
-    },
-    "claude-opus-5-5": {
-      "autoCompactWindow": "auto"
-    },
-    "claude-fable-5-2": {
-      "autoCompactWindow": 1000000
-    },
-    "claude-haiku-5-5": {
-      "autoCompactWindow": 1000000
-    },
-    "claude-sonnet-5-5": {
-      "autoCompactWindow": 1000000
-    }
-  },
   "tui": "fullscreen",
   "switchModelsOnFlag": false,
   "inputNeededNotifEnabled": true,
