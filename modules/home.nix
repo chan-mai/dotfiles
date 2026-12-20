@@ -38,6 +38,8 @@ in
     SSH_AUTH_SOCK = "$HOME/.1password/agent.sock";
     # nixストアは書き込み不可, npmグローバルは専用ディレクトリ
     NPM_CONFIG_PREFIX = "$HOME/.npm-global";
+    # 読み取り専用overlay, ~/.omp/agent/config.ymlはomp管理
+    PI_CONFIG_FILES = "${dotfiles}/omp/config.yml";
   };
 
   home.sessionPath = [
@@ -60,6 +62,17 @@ in
     ".gitconfig".source = link "git/gitconfig";
     ".codex/AGENTS.md".source = link "agents/AGENTS.md";
     ".dsh/AGENTS.md".source = link "agents/AGENTS.md";
+    ".omp/agent/AGENTS.md".source = link "agents/AGENTS.md";
+    ".omp/agent/config.yml".source = link "omp/settings.yml";
+    ".omp/agent/models.yml".source = link "omp/models.yml";
+    ".omp/agent/agents/ja-writer.md".source = link "omp/agents/ja-writer.md";
+    ".omp/agent/agents/frontend.md".source = link "omp/agents/frontend.md";
+    ".omp/agent/agents/visual.md".source = link "omp/agents/visual.md";
+    ".omp/agent/agents/backend.md".source = link "omp/agents/backend.md";
+    ".omp/agent/agents/architect.md".source = link "omp/agents/architect.md";
+    ".omp/agent/extensions/omp-agent-hooks.ts".source = link "agents/hooks/omp-agent-hooks.ts";
+    ".omp/agent/extensions/herdr-omp-agent-state.ts".source = link "agents/hooks/herdr-omp-agent-state.ts";
+    ".omp/agent/extensions/hide-session-title.ts".source = link "omp/extensions/hide-session-title.ts";
     # dshプロファイル設定
     ".dsh/profiles/desktop/package.json".source = link "dsh/package.json";
     ".dsh/profiles/desktop/pnpm-workspace.yaml".source = link "dsh/pnpm-workspace.yaml";

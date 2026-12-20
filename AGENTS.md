@@ -5,7 +5,7 @@ nix-darwin(macOS)とNixOSの設定をhome-managerと併せて管理するレポ�
 ## 共通設定と本レポジトリ用ルールの区別
 
 - `agents/`と`claude/`は全プロジェクト共通のエージェント設定
-- `agents/AGENTS.md`は`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.dsh/AGENTS.md`へリンクされ、全プロジェクトで読み込まれる
+- `agents/AGENTS.md`は`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.dsh/AGENTS.md`, `~/.omp/agent/AGENTS.md`へリンクされ、全プロジェクトで読み込まれる
 - 本レポジトリのみに適用するルールはレポジトリ直下の`AGENTS.md`と`docs/agents/rules/`へ記述
 
 ## ルール文書

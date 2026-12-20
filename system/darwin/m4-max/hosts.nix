@@ -9,6 +9,7 @@
   environment.systemPackages = with pkgs; [
     coderabbit-cli
     mlx-serve
+    oh-my-pi
     cargo-audit
     cf
     delve

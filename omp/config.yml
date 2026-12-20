@@ -1,0 +1,64 @@
+# overlayの役割はpresetより優先, 切替対象はpreset側
+modelRoles:
+  tiny: bifrost/anthropic/claude-haiku-5-5
+  review: bifrost/ollama/glm-5.4:high
+  advisor: "@review"
+  writer: bifrost/gemini/gemini-4-hydrogen:medium
+  frontend: bifrost/ollama/inkling-2-small:high
+  visual: bifrost/ollama/hy4
+modelPreset: ollama
+modelPresets:
+  ollama:
+    modelRoles:
+      default: bifrost/ollama/deepseek-v4.1-flash:1214
+      smol: bifrost/ollama/mimo-v2.6-flash
+      slow: bifrost/ollama/kimi-k3.1-pro:high
+      plan: bifrost/ollama/kimi-k3.1-pro:high
+    defaultThinkingLevel: high
+  anthropic:
+    modelRoles:
+      default: bifrost/anthropic/claude-opus-5-5:xhigh
+      smol: bifrost/anthropic/claude-sonnet-5-5:medium
+      slow: bifrost/openai/gpt-6.2-astra:high
+      plan: bifrost/anthropic/claude-fable-5-2:high
+    defaultThinkingLevel: high
+task:
+  agentModelOverrides:
+    reviewer: "@review"
+    security-reviewer: "@review"
+retry:
+  fallbackChains:
+    "bifrost/ollama/deepseek-v4.1-flash:1214":
+      - bifrost/mistral/deepseek-v4-1-flash-1017
+    bifrost/ollama/kimi-k3.1-pro:
+      - bifrost/Refuseless/kimi-k3.1-pro
+    bifrost/ollama/mimo-v2.6-flash:
+      - bifrost/mistral/zai-glm-5-3-flash
+    bifrost/ollama/glm-5.4:
+      - bifrost/mistral/zai-glm-5-3
+    bifrost/anthropic/claude-opus-5-5:
+      - bifrost/openai/gpt-6.2-astra:high
+    bifrost/anthropic/claude-sonnet-5-5:
+      - bifrost/openai/gpt-6.2-sol:medium
+enabledModels:
+  - bifrost/ollama/deepseek-v4.1-flash:1214
+  - bifrost/ollama/kimi-k3.1-pro
+  - bifrost/ollama/mimo-v2.6-flash
+  - bifrost/ollama/glm-5.4
+  - bifrost/ollama/inkling-2-small
+  - bifrost/ollama/hy4
+  - bifrost/gemini/gemini-4-hydrogen
+  - bifrost/gemini/gemini-4-neon
+  - bifrost/mistral/deepseek-v4-1-flash-1017
+  - bifrost/mistral/zai-glm-5-3
+  - bifrost/mistral/zai-glm-5-3-flash
+  - bifrost/openai/gpt-6.2-astra
+  - bifrost/openai/gpt-6.2-sol
+  - bifrost/anthropic/claude-fable-5-2
+  - bifrost/anthropic/claude-haiku-5-5
+  - bifrost/anthropic/claude-opus-5-5
+  - bifrost/anthropic/claude-sonnet-5-5
+  - bifrost/Refuseless/deepseek-v4.1-flash-abliterated
+  - bifrost/Refuseless/glm-5.3-abliterated
+  - bifrost/Refuseless/kimi-k3.1-pro
+  - bifrost/Refuseless/kimi-k3.1-pro-abliterated

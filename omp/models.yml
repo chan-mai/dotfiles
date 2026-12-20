@@ -1,0 +1,174 @@
+x-efforts:
+  - &efforts-gemini [low, medium, high, xhigh]
+  - &efforts-full [low, medium, high, xhigh, max]
+  - &efforts-open [low, high, max]
+  - &efforts-no-xhigh [low, medium, high, max]
+  # 思考on/offのみ, effort指定はon扱い
+  - &efforts-toggle [high]
+
+providers:
+  bifrost:
+    baseUrl: https://llm.nq2.day/v1
+    apiKey: "!. \"$HOME/.secrets.zsh\" && printf '%s' \"$BIFROST_API_KEY\""
+    api: openai-completions
+    compat:
+      # カタログの画像除去規則よりinput宣言優先
+      stripImageInput: false
+    modelOverrides:
+      "*":
+        imageCountBudget: 20
+      "mistral/*":
+        compat:
+          supportsDeveloperRole: false
+    models:
+      - id: gemini/gemini-4-hydrogen
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 65536
+        thinking: { mode: effort, efforts: *efforts-gemini }
+      - id: gemini/gemini-4-neon
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 65536
+        thinking: { mode: effort, efforts: *efforts-gemini }
+      - id: mistral/deepseek-v4-1-flash-1017
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 128000
+        tokenizer: deepseek-v3
+        thinking: { mode: effort, efforts: *efforts-open, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: mistral/zai-glm-5-3
+        reasoning: true
+        input: [text]
+        contextWindow: 1048576
+        maxTokens: 128000
+        tokenizer: glm5
+        thinking: { mode: effort, efforts: *efforts-open }
+      - id: mistral/zai-glm-5-3-flash
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 128000
+        tokenizer: glm5
+        thinking: { mode: effort, efforts: *efforts-open }
+      - id: openai/gpt-6.2-astra
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1050000
+        maxTokens: 128000
+        tokenizer: o200k
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: openai/gpt-6.2-sol
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1050000
+        maxTokens: 128000
+        tokenizer: o200k
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: anthropic/claude-fable-5-2
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1000000
+        maxTokens: 128000
+        tokenizer: claude-v5-sonnet
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: anthropic/claude-haiku-5-5
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1000000
+        maxTokens: 128000
+        tokenizer: claude-v5-sonnet
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: anthropic/claude-opus-5-5
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1000000
+        maxTokens: 128000
+        tokenizer: claude-v5
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: anthropic/claude-sonnet-5-5
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1000000
+        maxTokens: 128000
+        tokenizer: claude-v5-sonnet
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: Refuseless/deepseek-v4.1-flash-abliterated
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: deepseek-v3
+        thinking: { mode: effort, efforts: *efforts-open, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: Refuseless/glm-5.3-abliterated
+        reasoning: true
+        input: [text]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: glm5
+        thinking: { mode: effort, efforts: *efforts-open }
+      - id: Refuseless/kimi-k3.1-pro
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: kimi-k2
+        thinking: { mode: effort, efforts: *efforts-open }
+      - id: Refuseless/kimi-k3.1-pro-abliterated
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: kimi-k2
+        thinking: { mode: effort, efforts: *efforts-open }
+      - id: ollama/deepseek-v4.1-flash:1214
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: deepseek-v3
+        thinking: { mode: effort, efforts: *efforts-open, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: ollama/kimi-k3.1-pro
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: kimi-k2
+        thinking: { mode: effort, efforts: *efforts-no-xhigh, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: ollama/mimo-v2.6-flash
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: qwen2
+        thinking: { mode: effort, efforts: *efforts-toggle, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: ollama/inkling-2-small
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        thinking: { mode: effort, efforts: *efforts-no-xhigh, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: ollama/hy4
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        thinking: { mode: effort, efforts: *efforts-toggle, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: ollama/glm-5.4
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: glm5
+        thinking: { mode: effort, efforts: *efforts-open }
+        compat: { reasoningDisableMode: lowest-effort }

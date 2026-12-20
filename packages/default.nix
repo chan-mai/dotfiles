@@ -5,6 +5,7 @@ final: prev: {
   lucide-icon-theme = final.callPackage ./lucide-icon-theme { };
   mlx-serve = final.callPackage ./mlx-serve { };
   mozkey = final.callPackage ./mozkey { };
+  oh-my-pi = final.callPackage ./oh-my-pi { };
   tisctl = final.callPackage ./tisctl { };
   dsh-desktop = final.callPackage ./dsh-desktop { };
   # nixpkgs版vlcとの衝突回避

@@ -1,0 +1,42 @@
+setupVersion: 3
+composer:
+  tokenRate: true
+  providerIcon: true
+  bar:
+    - mode
+    - path
+    - git
+    - pr
+    - collab
+    - stream
+    - cost
+    - cache_hit
+    - time_spent
+    - cache
+  shape: box
+tui:
+  textSizing: false
+  titleState: false
+title:
+  icons: boring
+colorBlindMode: true
+theme:
+  light: dark-sakura
+  dark: dark-sakura
+edit:
+  mode: sloppy
+bash:
+  gitGuard: false
+github:
+  enabled: true
+security:
+  enabled: true
+computer:
+  enabled: true
+astGrep:
+  enabled: true
+statusLine:
+  preset: ascii
+  sessionAccent: true
+  transparent: false
+  separator: slash
