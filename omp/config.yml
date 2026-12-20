@@ -1,11 +1,12 @@
 # overlayの役割はpresetより優先, 切替対象はpreset側
 modelRoles:
-  tiny: bifrost/anthropic/claude-haiku-5-5
+  tiny: "@smol"
   review: bifrost/ollama/glm-5.4:high
   advisor: "@review"
   writer: bifrost/gemini/gemini-4-hydrogen:medium
   frontend: bifrost/ollama/inkling-2-small:high
   visual: bifrost/ollama/hy4
+  judge: bifrost/ollama/clef-2:35b-a3b
 modelPreset: ollama
 modelPresets:
   ollama:
@@ -23,9 +24,15 @@ modelPresets:
       plan: bifrost/anthropic/claude-fable-5-2:high
     defaultThinkingLevel: high
 task:
+  eager: preferred
   agentModelOverrides:
     reviewer: "@review"
     security-reviewer: "@review"
+prewalk:
+  auto: escalate
+  from: "@slow"
+  autoTarget: "@initial"
+  escalateTimeoutMs: 3000
 retry:
   fallbackChains:
     "bifrost/ollama/deepseek-v4.1-flash:1214":
@@ -34,6 +41,10 @@ retry:
       - bifrost/Refuseless/kimi-k3.1-pro
     bifrost/ollama/mimo-v2.6-flash:
       - bifrost/mistral/zai-glm-5-3-flash
+    bifrost/ollama/inkling-2-small:
+      - bifrost/ollama/deepseek-v4.1-flash:1214
+    bifrost/ollama/hy4:
+      - bifrost/ollama/inkling-2-small
     bifrost/ollama/glm-5.4:
       - bifrost/mistral/zai-glm-5-3
     bifrost/anthropic/claude-opus-5-5:
@@ -47,6 +58,7 @@ enabledModels:
   - bifrost/ollama/glm-5.4
   - bifrost/ollama/inkling-2-small
   - bifrost/ollama/hy4
+  - bifrost/ollama/clef-2:35b-a3b
   - bifrost/gemini/gemini-4-hydrogen
   - bifrost/gemini/gemini-4-neon
   - bifrost/mistral/deepseek-v4-1-flash-1017

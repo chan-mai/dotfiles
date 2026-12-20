@@ -63,6 +63,7 @@ in
     ".codex/AGENTS.md".source = link "agents/AGENTS.md";
     ".dsh/AGENTS.md".source = link "agents/AGENTS.md";
     ".omp/agent/AGENTS.md".source = link "agents/AGENTS.md";
+    ".omp/agent/APPEND_SYSTEM.md".source = link "omp/APPEND_SYSTEM.md";
     ".omp/agent/config.yml".source = link "omp/settings.yml";
     ".omp/agent/models.yml".source = link "omp/models.yml";
     ".omp/agent/agents/ja-writer.md".source = link "omp/agents/ja-writer.md";

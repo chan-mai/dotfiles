@@ -172,3 +172,7 @@ providers:
         tokenizer: glm5
         thinking: { mode: effort, efforts: *efforts-open }
         compat: { reasoningDisableMode: lowest-effort }
+      - id: ollama/clef-2:35b-a3b
+        api: openai-decisions
+        input: [text, image]
+        contextWindow: 65536
