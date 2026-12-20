@@ -73,6 +73,7 @@ in
     ".omp/agent/agents/architect.md".source = link "omp/agents/architect.md";
     ".omp/agent/extensions/omp-agent-hooks.ts".source = link "agents/hooks/omp-agent-hooks.ts";
     ".omp/agent/extensions/herdr-omp-agent-state.ts".source = link "agents/hooks/herdr-omp-agent-state.ts";
+    ".omp/agent/extensions/herdr-dialog-state.ts".source = link "omp/extensions/herdr-dialog-state.ts";
     ".omp/agent/extensions/hide-session-title.ts".source = link "omp/extensions/hide-session-title.ts";
     # dshプロファイル設定
     ".dsh/profiles/desktop/package.json".source = link "dsh/package.json";
