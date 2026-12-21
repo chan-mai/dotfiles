@@ -44,7 +44,6 @@ tasks:
     desc: "Apply nix-darwin / NixOS configuration"
     cmds:
       - sudo {{.SYSTEM}}-rebuild switch --flake "{{.FLAKE}}#{{.HOSTNAME}}" {{.NIX_GH_OPT}}
-      - task: dsh-install
       - task: chrome-restart
 
   # Sad Tab回避用
@@ -74,18 +73,9 @@ tasks:
         fi
         open -a "$APP" --args --restore-last-session
 
-  dsh-install:
-    desc: "Install dsh profile packages"
-    internal: true
-    status:
-      - '[ ! -f "$HOME/.dsh/profiles/desktop/package.json" ]'
-    cmds:
-      - pnpm --dir "$HOME/.dsh/profiles/desktop" install
-
   update:
     desc: "Update flake.lock and apply"
     cmds:
-      - ./packages/dsh-desktop/update.sh
       - ./packages/oh-my-pi/update.sh
       - nix flake update --flake "{{.FLAKE}}" {{.NIX_GH_OPT}}
       - task: apply
@@ -93,7 +83,6 @@ tasks:
   apply:update:
     desc: "Update flake.lock, apply, and push"
     cmds:
-      - ./packages/dsh-desktop/update.sh
       - ./packages/oh-my-pi/update.sh
       - nix flake update --flake "{{.FLAKE}}" {{.NIX_GH_OPT}}
       - task: apply

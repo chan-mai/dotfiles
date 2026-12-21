@@ -61,7 +61,6 @@ in
     ".config/zsh/.zprofile".source = link "zsh/zprofile";
     ".gitconfig".source = link "git/gitconfig";
     ".codex/AGENTS.md".source = link "agents/AGENTS.md";
-    ".dsh/AGENTS.md".source = link "agents/AGENTS.md";
     ".omp/agent/AGENTS.md".source = link "agents/AGENTS.md";
     ".omp/agent/APPEND_SYSTEM.md".source = link "omp/APPEND_SYSTEM.md";
     ".omp/agent/config.yml".source = link "omp/settings.yml";
@@ -75,9 +74,6 @@ in
     ".omp/agent/extensions/herdr-omp-agent-state.ts".source = link "agents/hooks/herdr-omp-agent-state.ts";
     ".omp/agent/extensions/herdr-dialog-state.ts".source = link "omp/extensions/herdr-dialog-state.ts";
     ".omp/agent/extensions/hide-session-title.ts".source = link "omp/extensions/hide-session-title.ts";
-    # dshプロファイル設定
-    ".dsh/profiles/desktop/package.json".source = link "dsh/package.json";
-    ".dsh/profiles/desktop/pnpm-workspace.yaml".source = link "dsh/pnpm-workspace.yaml";
     # 追加コメント確認, afterFileEditで記録, stopで差し戻し
     ".cursor/hooks.json".text = builtins.toJSON {
       version = 1;
