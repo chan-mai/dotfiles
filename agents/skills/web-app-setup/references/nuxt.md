@@ -124,29 +124,21 @@ catalog:
 
 ```ts
 import { defineOxlintConfig } from '@chan-mai/oxc-config';
-import { createVizeLintConfig } from 'oxlint-plugin-vize';
 
 export default defineOxlintConfig({
 	features: {
 		nuxt: true,
+		vize: true,
 	},
 	overrides: {
 		ignorePatterns: ['**/.nuxt/**', '**/.output/**', '**/dist/**'],
-		extends: [createVizeLintConfig({ preset: 'essential' })],
-		overrides: [
-			{
-				// ルート・レイアウト規約名対象外
-				files: ['**/app/pages/**/*.vue', '**/app/layouts/**/*.vue', '**/app/app.vue', '**/app/error.vue'],
-				rules: { 'vize/vue/multi-word-component-names': 'off' },
-			},
-		],
 	},
 });
 ```
 
 - oxlint単体では`.vue`ファイルの`<script>`ブロックのみが検査対象となる。templateは`oxlint-plugin-vize`のruleで検査する
-- `createVizeLintConfig`の`preset`には`oxlint`設定へruleが展開される値を指定する。展開されないpresetを指定するとtemplateが検査されないため、`createVizeLintConfig({ preset })`の戻り値における`rules`が空でないことを確認する
-- Nuxtのページ, レイアウト, `app.vue`, `error.vue`ではファイル名がルート名やレイアウト名として機能する。そのためこれらのファイルでは`vize/vue/multi-word-component-names`を無効化する
+- `features.vize`を有効にすると、`@chan-mai/oxc-config`が`createVizeLintConfig({ preset: 'essential' })`を設定へ追加し、`oxlint-plugin-vize`のruleを有効化する。presetを変更する場合は`vize: { preset }`を指定する
+- `features.vize`と`features.nuxt`を同時に有効にすると、Nuxtのページ, レイアウト, `app.vue`, `error.vue`で`vize/vue/multi-word-component-names`が無効化される
 - `vize`が報告する行番号はファイル先頭基準の位置となる。template内の位置はメッセージ末尾の`(at <template>:行:列)`へ出力される
 
 `oxfmt.config.ts`:
