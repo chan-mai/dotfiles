@@ -18,10 +18,10 @@ modelPresets:
     defaultThinkingLevel: high
   ollama:
     modelRoles:
-      default: llm/ollama/deepseek-v4.1-flash:1214
-      smol: llm/ollama/mimo-v2.6-flash
-      slow: llm/ollama/kimi-k3.1-pro:high
-      plan: llm/ollama/kimi-k3.1-pro:high
+      default: llm/deepseek-flash-latest
+      smol: llm/mimo-flash-latest
+      slow: llm/kimi-pro-latest:high
+      plan: llm/kimi-pro-latest:high
     defaultThinkingLevel: high
   anthropic:
     modelRoles:
