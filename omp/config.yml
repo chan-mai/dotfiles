@@ -1,27 +1,34 @@
 # overlayの役割はpresetより優先, 切替対象はpreset側
 modelRoles:
   tiny: "@smol"
-  review: bifrost/ollama/glm-5.4:high
+  review: llm/glm-latest:high
   advisor: "@review"
-  writer: bifrost/gemini/gemini-4-hydrogen:medium
-  frontend: bifrost/ollama/inkling-2-small:high
-  visual: bifrost/ollama/hy4
-  judge: bifrost/ollama/clef-2:35b-a3b
-modelPreset: ollama
+  writer: llm/gemini-hydrogen-latest:medium
+  frontend: llm/inkling-small-latest:high
+  visual: llm/hy4-latest
+  judge: llm/clef-latest
+modelPreset: fireworks
 modelPresets:
+  fireworks:
+    modelRoles:
+      default: llm/deepseek-flash-latest
+      smol: llm/mimo-flash-latest
+      slow: llm/kimi-pro-latest:high
+      plan: llm/kimi-pro-latest:high
+    defaultThinkingLevel: high
   ollama:
     modelRoles:
-      default: bifrost/ollama/deepseek-v4.1-flash:1214
-      smol: bifrost/ollama/mimo-v2.6-flash
-      slow: bifrost/ollama/kimi-k3.1-pro:high
-      plan: bifrost/ollama/kimi-k3.1-pro:high
+      default: llm/ollama/deepseek-v4.1-flash:1214
+      smol: llm/ollama/mimo-v2.6-flash
+      slow: llm/ollama/kimi-k3.1-pro:high
+      plan: llm/ollama/kimi-k3.1-pro:high
     defaultThinkingLevel: high
   anthropic:
     modelRoles:
-      default: bifrost/anthropic/claude-opus-5-5:xhigh
-      smol: bifrost/anthropic/claude-sonnet-5-5:medium
-      slow: bifrost/openai/gpt-6.2-astra:high
-      plan: bifrost/anthropic/claude-fable-5-2:high
+      default: llm/claude-opus-latest:xhigh
+      smol: llm/claude-sonnet-latest:medium
+      slow: llm/gpt-astra-latest:high
+      plan: llm/claude-fable-latest:high
     defaultThinkingLevel: high
 task:
   eager: preferred
@@ -34,44 +41,46 @@ prewalk:
   from: "@slow"
   autoTarget: "@initial"
   escalateTimeoutMs: 3000
-retry:
-  fallbackChains:
-    "bifrost/ollama/deepseek-v4.1-flash:1214":
-      - bifrost/mistral/deepseek-v4-1-flash-1017
-    bifrost/ollama/kimi-k3.1-pro:
-      - bifrost/Refuseless/kimi-k3.1-pro
-    bifrost/ollama/mimo-v2.6-flash:
-      - bifrost/mistral/zai-glm-5-3-flash
-    bifrost/ollama/inkling-2-small:
-      - bifrost/ollama/deepseek-v4.1-flash:1214
-    bifrost/ollama/hy4:
-      - bifrost/ollama/inkling-2-small
-    bifrost/ollama/glm-5.4:
-      - bifrost/mistral/zai-glm-5-3
-    bifrost/anthropic/claude-opus-5-5:
-      - bifrost/openai/gpt-6.2-astra:high
-    bifrost/anthropic/claude-sonnet-5-5:
-      - bifrost/openai/gpt-6.2-sol:medium
 enabledModels:
-  - bifrost/ollama/deepseek-v4.1-flash:1214
-  - bifrost/ollama/kimi-k3.1-pro
-  - bifrost/ollama/mimo-v2.6-flash
-  - bifrost/ollama/glm-5.4
-  - bifrost/ollama/inkling-2-small
-  - bifrost/ollama/hy4
-  - bifrost/ollama/clef-2:35b-a3b
-  - bifrost/gemini/gemini-4-hydrogen
-  - bifrost/gemini/gemini-4-neon
-  - bifrost/mistral/deepseek-v4-1-flash-1017
-  - bifrost/mistral/zai-glm-5-3
-  - bifrost/mistral/zai-glm-5-3-flash
-  - bifrost/openai/gpt-6.2-astra
-  - bifrost/openai/gpt-6.2-sol
-  - bifrost/anthropic/claude-fable-5-2
-  - bifrost/anthropic/claude-haiku-5-5
-  - bifrost/anthropic/claude-opus-5-5
-  - bifrost/anthropic/claude-sonnet-5-5
-  - bifrost/Refuseless/deepseek-v4.1-flash-abliterated
-  - bifrost/Refuseless/glm-5.3-abliterated
-  - bifrost/Refuseless/kimi-k3.1-pro
-  - bifrost/Refuseless/kimi-k3.1-pro-abliterated
+  - llm/deepseek-flash-latest
+  - llm/kimi-pro-latest
+  - llm/inkling-small-latest
+  - llm/mimo-flash-latest
+  - llm/glm-latest
+  - llm/glm-5.3-latest
+  - llm/glm-flash-latest
+  - llm/hy4-latest
+  - llm/clef-latest
+  - llm/gemini-hydrogen-latest
+  - llm/gemini-neon-latest
+  - llm/gpt-astra-latest
+  - llm/gpt-sol-latest
+  - llm/claude-fable-latest
+  - llm/claude-haiku-latest
+  - llm/claude-opus-latest
+  - llm/claude-sonnet-latest
+  - llm/fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1214
+  - llm/fireworks/accounts/fireworks/models/kimi-k3p1-pro
+  - llm/fireworks/accounts/fireworks/models/inkling-2-small
+  - llm/ollama/deepseek-v4.1-flash:1214
+  - llm/ollama/kimi-k3.1-pro
+  - llm/ollama/mimo-v2.6-flash
+  - llm/ollama/glm-5.4
+  - llm/ollama/inkling-2-small
+  - llm/ollama/hy4
+  - llm/ollama/clef-2:35b-a3b
+  - llm/gemini/gemini-4-hydrogen
+  - llm/gemini/gemini-4-neon
+  - llm/mistral/deepseek-v4-1-flash-1017
+  - llm/mistral/zai-glm-5-3
+  - llm/mistral/zai-glm-5-3-flash
+  - llm/openai/gpt-6.2-astra
+  - llm/openai/gpt-6.2-sol
+  - llm/anthropic/claude-fable-5-2
+  - llm/anthropic/claude-haiku-5-5
+  - llm/anthropic/claude-opus-5-5
+  - llm/anthropic/claude-sonnet-5-5
+  - llm/refuseless/deepseek-v4.1-flash-abliterated
+  - llm/refuseless/glm-5.3-abliterated
+  - llm/refuseless/kimi-k3.1-pro
+  - llm/refuseless/kimi-k3.1-pro-abliterated

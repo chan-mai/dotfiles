@@ -7,9 +7,9 @@ x-efforts:
   - &efforts-toggle [high]
 
 providers:
-  bifrost:
+  llm:
     baseUrl: https://llm.nq2.day/v1
-    apiKey: "!. \"$HOME/.secrets.zsh\" && printf '%s' \"$BIFROST_API_KEY\""
+    apiKey: "!. \"$HOME/.secrets.zsh\" && printf '%s' \"$LITELLM_API_KEY\""
     api: openai-completions
     compat:
       # カタログの画像除去規則よりinput宣言優先
@@ -21,6 +21,126 @@ providers:
         compat:
           supportsDeveloperRole: false
     models:
+      - id: deepseek-flash-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 128000
+        tokenizer: deepseek-v3
+        thinking: { mode: effort, efforts: *efforts-open, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort, supportsDeveloperRole: false }
+      - id: kimi-pro-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: kimi-k2
+        thinking: { mode: effort, efforts: *efforts-open, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: inkling-small-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        thinking: { mode: effort, efforts: *efforts-no-xhigh, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: mimo-flash-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: qwen2
+        thinking: { mode: effort, efforts: *efforts-toggle, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: glm-latest
+        reasoning: true
+        input: [text]
+        contextWindow: 1048576
+        maxTokens: 128000
+        tokenizer: glm5
+        thinking: { mode: effort, efforts: *efforts-open }
+        compat: { reasoningDisableMode: lowest-effort, supportsDeveloperRole: false }
+      - id: glm-5.3-latest
+        reasoning: true
+        input: [text]
+        contextWindow: 1048576
+        maxTokens: 128000
+        tokenizer: glm5
+        thinking: { mode: effort, efforts: *efforts-open }
+        compat: { supportsDeveloperRole: false }
+      - id: glm-flash-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 128000
+        tokenizer: glm5
+        thinking: { mode: effort, efforts: *efforts-open }
+        compat: { supportsDeveloperRole: false }
+      - id: hy4-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        thinking: { mode: effort, efforts: *efforts-toggle, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: clef-latest
+        api: openai-decisions
+        input: [text]
+        contextWindow: 65536
+      - id: gemini-hydrogen-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 65536
+        thinking: { mode: effort, efforts: *efforts-gemini }
+      - id: gemini-neon-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 65536
+        thinking: { mode: effort, efforts: *efforts-gemini }
+      - id: gpt-astra-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1050000
+        maxTokens: 128000
+        tokenizer: o200k
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: gpt-sol-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1050000
+        maxTokens: 128000
+        tokenizer: o200k
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: claude-fable-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1000000
+        maxTokens: 128000
+        tokenizer: claude-v5-sonnet
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: claude-haiku-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1000000
+        maxTokens: 128000
+        tokenizer: claude-v5-sonnet
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: claude-opus-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1000000
+        maxTokens: 128000
+        tokenizer: claude-v5
+        thinking: { mode: effort, efforts: *efforts-full }
+      - id: claude-sonnet-latest
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1000000
+        maxTokens: 128000
+        tokenizer: claude-v5-sonnet
+        thinking: { mode: effort, efforts: *efforts-full }
       - id: gemini/gemini-4-hydrogen
         reasoning: true
         input: [text, image]
@@ -97,7 +217,7 @@ providers:
         maxTokens: 128000
         tokenizer: claude-v5-sonnet
         thinking: { mode: effort, efforts: *efforts-full }
-      - id: Refuseless/deepseek-v4.1-flash-abliterated
+      - id: refuseless/deepseek-v4.1-flash-abliterated
         reasoning: true
         input: [text, image]
         contextWindow: 1048576
@@ -105,27 +225,50 @@ providers:
         tokenizer: deepseek-v3
         thinking: { mode: effort, efforts: *efforts-open, requiresEffort: false }
         compat: { reasoningDisableMode: none-effort }
-      - id: Refuseless/glm-5.3-abliterated
+      - id: refuseless/glm-5.3-abliterated
         reasoning: true
         input: [text]
         contextWindow: 1048576
         maxTokens: 131072
         tokenizer: glm5
         thinking: { mode: effort, efforts: *efforts-open }
-      - id: Refuseless/kimi-k3.1-pro
+      - id: refuseless/kimi-k3.1-pro
         reasoning: true
         input: [text, image]
         contextWindow: 1048576
         maxTokens: 131072
         tokenizer: kimi-k2
         thinking: { mode: effort, efforts: *efforts-open }
-      - id: Refuseless/kimi-k3.1-pro-abliterated
+      - id: refuseless/kimi-k3.1-pro-abliterated
         reasoning: true
         input: [text, image]
         contextWindow: 1048576
         maxTokens: 131072
         tokenizer: kimi-k2
         thinking: { mode: effort, efforts: *efforts-open }
+      - id: fireworks/accounts/fireworks/models/deepseek-v4p1-flash-1214
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: deepseek-v3
+        thinking: { mode: effort, efforts: *efforts-open, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: fireworks/accounts/fireworks/models/kimi-k3p1-pro
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        tokenizer: kimi-k2
+        thinking: { mode: effort, efforts: *efforts-no-xhigh, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
+      - id: fireworks/accounts/fireworks/models/inkling-2-small
+        reasoning: true
+        input: [text, image]
+        contextWindow: 1048576
+        maxTokens: 131072
+        thinking: { mode: effort, efforts: *efforts-no-xhigh, requiresEffort: false }
+        compat: { reasoningDisableMode: none-effort }
       - id: ollama/deepseek-v4.1-flash:1214
         reasoning: true
         input: [text, image]
@@ -174,5 +317,5 @@ providers:
         compat: { reasoningDisableMode: lowest-effort }
       - id: ollama/clef-2:35b-a3b
         api: openai-decisions
-        input: [text, image]
+        input: [text]
         contextWindow: 65536
