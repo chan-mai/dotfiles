@@ -10,6 +10,7 @@ modelRoles:
   frontend: llm/inkling-small-latest:high
   visual: llm/hy4-latest
   judge: llm/clef-latest
+  approval: llm/deepseek-flash-latest
 defaultThinkingLevel: high
 task:
   eager: preferred

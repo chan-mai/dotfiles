@@ -65,6 +65,7 @@ in
     ".omp/agent/APPEND_SYSTEM.md".source = link "omp/APPEND_SYSTEM.md";
     ".omp/agent/config.yml".source = link "omp/settings.yml";
     ".omp/agent/models.yml".source = link "omp/models.yml";
+    ".omp/agent/smart-approve.json".source = link "omp/smart-approve.json";
     ".omp/agent/agents/ja-writer.md".source = link "omp/agents/ja-writer.md";
     ".omp/agent/agents/frontend.md".source = link "omp/agents/frontend.md";
     ".omp/agent/agents/visual.md".source = link "omp/agents/visual.md";
