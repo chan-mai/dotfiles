@@ -1,5 +1,8 @@
-# overlayの役割はpresetより優先, 切替対象はpreset側
 modelRoles:
+  default: llm/deepseek-flash-latest
+  smol: llm/mimo-flash-latest
+  slow: llm/kimi-pro-latest:high
+  plan: llm/kimi-pro-latest:high
   tiny: "@smol"
   review: llm/glm-latest:high
   advisor: "@review"
@@ -7,29 +10,7 @@ modelRoles:
   frontend: llm/inkling-small-latest:high
   visual: llm/hy4-latest
   judge: llm/clef-latest
-modelPreset: fireworks
-modelPresets:
-  fireworks:
-    modelRoles:
-      default: llm/deepseek-flash-latest
-      smol: llm/mimo-flash-latest
-      slow: llm/kimi-pro-latest:high
-      plan: llm/kimi-pro-latest:high
-    defaultThinkingLevel: high
-  ollama:
-    modelRoles:
-      default: llm/deepseek-flash-latest
-      smol: llm/mimo-flash-latest
-      slow: llm/kimi-pro-latest:high
-      plan: llm/kimi-pro-latest:high
-    defaultThinkingLevel: high
-  anthropic:
-    modelRoles:
-      default: llm/claude-opus-latest:xhigh
-      smol: llm/claude-sonnet-latest:medium
-      slow: llm/gpt-astra-latest:high
-      plan: llm/claude-fable-latest:high
-    defaultThinkingLevel: high
+defaultThinkingLevel: high
 task:
   eager: preferred
   showResolvedModelBadge: true
