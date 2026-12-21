@@ -84,6 +84,14 @@ providers:
         api: openai-decisions
         input: [text]
         contextWindow: 65536
+      - id: gemini/gemini-decision-1
+        api: openai-decisions
+        input: [text, image]
+        contextWindow: 262144
+      - id: gemini/gemini-decision-2
+        api: openai-decisions
+        input: [text, image]
+        contextWindow: 262144
       - id: gemini-hydrogen-latest
         reasoning: true
         input: [text, image]

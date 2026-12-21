@@ -11,6 +11,11 @@ modelRoles:
   visual: llm/hy4-latest
   judge: llm/clef-latest
   approval: llm/deepseek-flash-latest
+retry:
+  fallbackChains:
+    judge:
+      - llm/gemini/gemini-decision-1
+      - llm/gemini/gemini-decision-2
 defaultThinkingLevel: high
 task:
   eager: preferred
