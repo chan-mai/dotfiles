@@ -25,6 +25,7 @@ modelPresets:
     defaultThinkingLevel: high
 task:
   eager: preferred
+  showResolvedModelBadge: true
   agentModelOverrides:
     reviewer: "@review"
     security-reviewer: "@review"
