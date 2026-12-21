@@ -140,6 +140,7 @@
 - コミット, PR, issueの作成は「作業範囲と承認基準」に従う
 - コミット承認を求める段階ではステージングせず未ステージのまま提示し、承認後に必要があればその時点の作業ツリーをステージする
 - PR本文は常体の1行にする(ユーザが空を指定した場合は空)。見出し, 箇条書き, 経緯, 指摘元(レビュー, レポート等)への言及は書かず、変更内容だけを記述する
+- issuesに基づくPRを作成する場合、プロジェクト規約が禁止しない限り本文に`Closes #<issue番号>`を含める
 - コミットメッセージはプロジェクトで別途指示がある場合を除き、[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)に準拠する。口語を避け、主語(関数名等)を省いた体言止めを基本とする短い1行で書く
 - リモートブランチ基点でブランチを作成する場合、`git checkout -b <branch> --no-track origin/<base>`のように必ず`--no-track`を付与する。作成後は`git branch -vv`でupstreamを確認し、基点ブランチがupstreamになっていれば`git branch --unset-upstream`で解除する
 - 自分でブランチを作成・改名する場合、`<type>/<kebab-case-description>`形式で作業内容が分かる簡潔な英語名にする。typeはConventional Commitsの`feat, fix, docs, ref, perf, test, build, ci, chore`から選ぶ。ユーザまたはプロジェクトの命名規則がある場合、そちらを優先する
