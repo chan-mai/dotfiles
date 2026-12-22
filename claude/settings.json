@@ -158,51 +158,7 @@
       "Bash(gh api * --input*)"
     ]
   },
-  "model": "anthropic/claude-opus-5-5",
-  "modelPicker": {
-    "options": [
-      {
-        "model": "gemini/gemini-4-hydrogen"
-      },
-      {
-        "model": "gemini/gemini-4-neon"
-      },
-      {
-        "model": "mistral/deepseek-v4-1-flash-1017"
-      },
-      {
-        "model": "mistral/zai-glm-5-3"
-      },
-      {
-        "model": "mistral/zai-glm-5-3-flash"
-      },
-      {
-        "model": "openai/gpt-6.2-astra"
-      },
-      {
-        "model": "openai/gpt-6.2-sol"
-      },
-      {
-        "model": "anthropic/claude-fable-5-2"
-      },
-      {
-        "model": "anthropic/claude-haiku-5-5"
-      },
-      {
-        "model": "anthropic/claude-opus-5-5"
-      },
-      {
-        "model": "anthropic/claude-sonnet-5-5"
-      },
-      {
-        "model": "sarashina.ai/sarashina3-mini"
-      },
-      {
-        "model": "sarashina.ai/sarashina3.2-mini-thinking"
-      }
-    ],
-    "replaceBuiltInOptions": true
-  },
+  "model": "opus",
   "hooks": {
     "Stop": [
       {
