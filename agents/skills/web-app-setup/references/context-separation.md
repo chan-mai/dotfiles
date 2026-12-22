@@ -13,11 +13,20 @@
 - **データの所有**: 各テーブルはいずれか単一のモジュールが所有し、他モジュールが所有するテーブルとのJOINを行わない。他モジュールのデータはIDで参照し、内容が必要な場合は所有モジュールの公開関数経由で取得する
 - **境界を越える型**: モジュール間で受け渡す型は独自に定義した型に限定する。IdPや決済サービスのSDKが提供する型は当該SDKを扱うモジュールの外部へ露出しない
 
-各モジュールの内部は「実装方針」に従い、service, repository, entityの単位で分割します。依存は引数経由で注入します。
+各モジュールの内部は「実装方針」に従い、service, repository, entityの単位で分割することを目的とし、次の構成に固定します。依存は引数経由で注入します。
+
+- `core/<name>/<name>.service.ts`
+- `core/<name>/<name>.entity.ts`
+- `core/<name>/<name>.repository.ts`
+- `core/<name>/<name>.schema.ts`
+- `core/<name>/index.ts`
+
+`core/<name>/`には上記5ファイル以外を置かず, `modules/`, `domain/`, `services/`, `repositories/`の構成を許容しません。
 
 ## coreの分割
 
-- coreは機能(扱うリソース)の単位でディレクトリを分割し、その内部をservice, repository, entityに分割する。`services/`, `repositories/`のような技術レイヤ単位でトップレベルのディレクトリを分割しない
+- coreは`core/<name>/`の形式で機能(扱うリソース)単位にディレクトリを分割する。各ディレクトリは`<name>.service.ts`, `<name>.entity.ts`, `<name>.repository.ts`, `<name>.schema.ts`, `index.ts`の5ファイルだけで構成し、これ以外のファイル, サブディレクトリ, `modules/`, `domain/`, `services/`, `repositories/`の構成を許可しない
+- `<name>.schema.ts`はその機能が所有するテーブル定義と入出力スキーマを置く。テーブルは単一の機能だけが所有し、他機能のテーブル定義をimportしない
 - 初期段階では単一のモジュールとして実装する。所有するテーブルが他の機能と重複せず、変更理由も他の機能から独立した処理が生じた時点で別モジュールへ分割する
 - core内のモジュール間にも「分離の単位」の規則を適用する。公開は`index.ts`からのみに限定し、他モジュールが所有するテーブルとのJOINを行わない
 - 他モジュールの処理が必要な場合は当該モジュールの公開関数をDIで受け取る。モジュール間の循環参照は作成しない

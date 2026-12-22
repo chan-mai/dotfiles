@@ -24,7 +24,13 @@ description: Webアプリケーションを新規構築する際の構成と手�
 
 動作することのみを完了基準とせず、責務分割が明瞭で保守性の高い実装を優先します。
 
-- 責務はservice, repository, entityの粒度で分割する。DDDの集約, 値オブジェクト, ドメインサービス, ユースケースレイヤのように、抽象化自体を目的としたレイヤやクラスは追加しない
+- サーバのcoreは`server/core/<name>/`に置き、各ディレクトリを次の5ファイルだけで構成する。これ以外のファイル名, サブディレクトリ, `modules/`, `domain/`, `services/`, `repositories/`の構成を許可しない
+  - `<name>.service.ts`
+  - `<name>.entity.ts`
+  - `<name>.repository.ts`
+  - `<name>.schema.ts`
+  - `index.ts`
+- `<name>.service.ts`は処理, `<name>.entity.ts`はドメインの型と判定, `<name>.repository.ts`はデータアクセス, `<name>.schema.ts`はテーブル定義と入出力スキーマ, `index.ts`は外部公開を担当する。DDDの集約, 値オブジェクト, ドメインサービス, ユースケースレイヤのように、抽象化自体を目的としたレイヤやクラスは追加しない
 - 依存はDIで注入する。serviceはrepositoryを引数で受け取り、生成箇所で具体的な実装を組み立てる
 - 認証, 認可, 課金のいずれかを実装する場合、事前に[`references/context-separation.md`](references/context-separation.md)を参照し、coreの処理から分離する
 
