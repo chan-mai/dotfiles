@@ -1,0 +1,14 @@
+{
+  "name": "dotfiles",
+  "private": true,
+  "packageManager": "pnpm@12.9.0",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@oh-my-pi/pi-coding-agent": "19.8.6",
+    "@oh-my-pi/pi-tui": "19.8.6",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

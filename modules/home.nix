@@ -66,6 +66,7 @@ in
     ".omp/agent/config.yml".source = link "omp/settings.yml";
     ".omp/agent/models.yml".source = link "omp/models.yml";
     ".omp/agent/smart-approve.json".source = link "omp/smart-approve.json";
+    ".omp/agent/git-guard.json".source = link "omp/git-guard.json";
     ".omp/agent/agents/ja-writer.md".source = link "omp/agents/ja-writer.md";
     ".omp/agent/agents/frontend.md".source = link "omp/agents/frontend.md";
     ".omp/agent/agents/visual.md".source = link "omp/agents/visual.md";
@@ -76,7 +77,7 @@ in
     ".omp/agent/extensions/herdr-dialog-state.ts".source = link "omp/extensions/herdr-dialog-state.ts";
     ".omp/agent/extensions/hide-session-title.ts".source = link "omp/extensions/hide-session-title.ts";
     ".omp/agent/extensions/clickable-approval.ts".source = link "omp/extensions/clickable-approval.ts";
-    ".omp/agent/extensions/commit-approval.ts".source = link "omp/extensions/commit-approval.ts";
+    ".omp/agent/extensions/git-guard.ts".source = link "omp/extensions/git-guard.ts";
     # 追加コメント確認, afterFileEditで記録, stopで差し戻し
     ".cursor/hooks.json".text = builtins.toJSON {
       version = 1;
