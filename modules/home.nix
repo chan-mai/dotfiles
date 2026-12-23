@@ -76,6 +76,7 @@ in
     ".omp/agent/extensions/herdr-dialog-state.ts".source = link "omp/extensions/herdr-dialog-state.ts";
     ".omp/agent/extensions/hide-session-title.ts".source = link "omp/extensions/hide-session-title.ts";
     ".omp/agent/extensions/clickable-approval.ts".source = link "omp/extensions/clickable-approval.ts";
+    ".omp/agent/extensions/commit-approval.ts".source = link "omp/extensions/commit-approval.ts";
     # 追加コメント確認, afterFileEditで記録, stopで差し戻し
     ".cursor/hooks.json".text = builtins.toJSON {
       version = 1;
