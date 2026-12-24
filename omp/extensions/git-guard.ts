@@ -1206,9 +1206,63 @@ function isProcServicePath(value: unknown): value is string {
 	return typeof value === 'string' && /^proc:\/\/[^/?#]+\/?$/.test(value);
 }
 
+const STATUS_HOOK = Symbol.for('omp.git-guard.status-hook');
+type StatusState = { gitGuard: Mode; smartApprove: string };
+type BadgeColors = { bg: number; fg: number };
+
+const GIT_GUARD_BADGES: Record<Mode, BadgeColors> = {
+	allow: { bg: 114, fg: 235 },
+	confirm: { bg: 204, fg: 235 },
+	deny: { bg: 210, fg: 235 },
+};
+const SMART_APPROVE_BADGES: Record<string, BadgeColors> = {
+	auto: { bg: 117, fg: 235 },
+	interactive: { bg: 250, fg: 235 },
+	off: { bg: 239, fg: 252 },
+};
+const DEFAULT_BADGE: BadgeColors = { bg: 250, fg: 235 };
+
+function renderBadges(gitGuard: Mode, smartApprove: string): string {
+	const left = GIT_GUARD_BADGES[gitGuard] ?? DEFAULT_BADGE;
+	const right = SMART_APPROVE_BADGES[smartApprove] ?? DEFAULT_BADGE;
+	const pad = '\u00a0';
+	return (
+		`\x1b[0m\x1b[38;5;${left.bg}m▐` +
+		`\x1b[48;5;${left.bg}m\x1b[38;5;${left.fg}m\x1b[1m${pad}git-guard ${gitGuard}${pad}` +
+		`\x1b[48;5;${right.bg}m\x1b[38;5;${right.fg}m${pad}smart-approve ${smartApprove}${pad}` +
+		`\x1b[49m\x1b[38;5;${right.bg}m▌\x1b[0m`
+	);
+}
+
 export default function (pi: ExtensionAPI) {
 	const configPath = resolveConfigPath();
 	const sessions = new Map<string, Mode>();
+	const statusState: StatusState = { gitGuard: 'confirm', smartApprove: 'interactive' };
+
+	function readSmartApproveMode(): string {
+		try {
+			const raw = JSON.parse(fs.readFileSync(path.join(path.dirname(configPath), 'smart-approve.json'), 'utf8')) as {
+				mode?: unknown;
+				enabled?: unknown;
+			};
+			if (raw?.enabled === false) return 'off';
+			return raw?.mode === 'auto' || raw?.mode === 'interactive' ? raw.mode : 'interactive';
+		} catch {
+			return 'interactive';
+		}
+	}
+
+	statusState.smartApprove = readSmartApproveMode();
+
+	function renderStatus(ctx: ExtensionContext): void {
+		ctx.ui?.setStatus?.('git-guard', renderBadges(statusState.gitGuard, statusState.smartApprove));
+		ctx.ui?.setStatus?.('smart-approve-mode', undefined);
+	}
+
+	Reflect.set(globalThis, STATUS_HOOK, (ctx: ExtensionContext, value: unknown): void => {
+		statusState.smartApprove = typeof value === 'string' && value.trim().length > 0 ? value : 'off';
+		renderStatus(ctx);
+	});
 
 	function readConfiguredMode(): Mode {
 		try {
@@ -1244,7 +1298,8 @@ export default function (pi: ExtensionAPI) {
 	}
 
 	function updateStatus(ctx: ExtensionContext, mode: Mode): void {
-		ctx.ui?.setStatus?.('git-guard', `git-guard: ${mode}`);
+		statusState.gitGuard = mode;
+		renderStatus(ctx);
 	}
 
 	function setSessionMode(ctx: ExtensionContext, mode: Mode): void {
@@ -1258,7 +1313,12 @@ export default function (pi: ExtensionAPI) {
 		updateStatus(ctx, initial);
 	}
 
-	async function gate(ctx: ExtensionContext, summary: string, commit?: CommitApproval): Promise<GateResult> {
+	async function gate(
+		ctx: ExtensionContext,
+		summary: string,
+		commit?: CommitApproval,
+		shellCommand?: string,
+	): Promise<GateResult> {
 		if (nestedAgentSession) {
 			return { block: true, reason: 'Git/GitHub write blocked by git-guard: nested agent session' };
 		}
@@ -1267,7 +1327,7 @@ export default function (pi: ExtensionAPI) {
 		if (mode === 'deny') {
 			return { block: true, reason: `Git/GitHub write blocked by git-guard (mode=deny): ${summary}` };
 		}
-		if (!ctx.hasUI || typeof ctx.ui?.confirm !== 'function') {
+		if (!ctx.hasUI || (typeof ctx.ui?.confirm !== 'function' && typeof ctx.ui?.approve !== 'function')) {
 			return { block: true, reason: 'Git/GitHub write requires approval, but no interactive UI is available' };
 		}
 		if (commit && typeof ctx.ui?.editor === 'function') {
@@ -1278,6 +1338,15 @@ export default function (pi: ExtensionAPI) {
 			return undefined;
 		}
 		const detail = commit ? `${summary}\n\nCommit message:\n${commit.message}` : summary;
+		if (typeof ctx.ui?.approve === 'function') {
+			const promptText = `Git/GitHub write\n${detail}`;
+			const answer = await ctx.ui.approve(
+				{ full: promptText, compact: promptText, ...(shellCommand ? { shellCommand } : {}) },
+				{ approval: true },
+			);
+			if (answer === 'deny') return { block: true, reason: 'Git/GitHub write was not approved by the user' };
+			return undefined;
+		}
 		const approved = await ctx.ui.confirm('Git/GitHub write', detail, { approval: true });
 		if (!approved) return { block: true, reason: 'Git/GitHub write was not approved by the user' };
 		return undefined;
@@ -1302,7 +1371,7 @@ export default function (pi: ExtensionAPI) {
 			const commit = target
 				? { message: target.message, revise: (edited: string) => ({ ...input, command: target.rewrite(edited) }) }
 				: undefined;
-			return gate(ctx, summarize(command), commit);
+			return gate(ctx, summarize(command), commit, command);
 		}
 		if (event.toolName === 'eval') {
 			const code = input.code;
@@ -1327,7 +1396,8 @@ export default function (pi: ExtensionAPI) {
 			const commit = target
 				? { message: target.message, revise: (edited: string) => ({ ...input, content: target.rewrite(edited) }) }
 				: undefined;
-			return gate(ctx, summarize(content), commit);
+			const shellCommand = classifyShellCommand(content) === 'write' ? content : undefined;
+			return gate(ctx, summarize(content), commit, shellCommand);
 		}
 	});
 

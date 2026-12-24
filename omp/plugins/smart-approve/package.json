@@ -34,12 +34,12 @@
   },
   "omp": {
     "extensions": [
-      "./dist/index.js"
+      "./dist/status-wrapper.js"
     ]
   },
   "pi": {
     "extensions": [
-      "./dist/index.js"
+      "./dist/status-wrapper.js"
     ]
   },
   "devDependencies": {
