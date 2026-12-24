@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -124,8 +125,48 @@ const GITHUB_WRITE_OPS: Record<string, true> = {
 	pr_checkout: true,
 };
 
+const AGENT_ENV_KEYS = ['PI_TOOL_CALL_ID', 'PI_BASH_SESSION', 'PI_TOUCH_ID', 'PI_TOUCH_SOCK', 'OMP_BASH_SESSION'];
+
+function hasOmpAncestor(): boolean {
+	if (process.platform === 'win32') return false;
+	let pid = process.ppid;
+	for (let depth = 0; depth < 16 && pid > 1; depth++) {
+		let output: string;
+		try {
+			output = execFileSync('ps', ['-o', 'ppid=,comm=', '-p', String(pid)], {
+				encoding: 'utf8',
+				stdio: ['ignore', 'pipe', 'ignore'],
+				timeout: 2000,
+			}).trim();
+		} catch {
+			return false;
+		}
+		const match = /^\s*(\d+)\s+(.+)$/.exec(output);
+		if (!match) return false;
+		const parentPid = Number(match[1]);
+		const command = path.basename(match[2]!.trim());
+		if (command === 'omp' || command === 'oh-my-pi') return true;
+		if (!Number.isInteger(parentPid) || parentPid === pid) return false;
+		pid = parentPid;
+	}
+	return false;
+}
+
+function detectNestedAgentSession(): boolean {
+	if (AGENT_ENV_KEYS.some((key) => Boolean(process.env[key]))) return true;
+	const owner = process.env.PI_TERMINAL_OWNER_PID;
+	if (owner && owner !== String(process.pid)) return true;
+	return hasOmpAncestor();
+}
+
+const nestedAgentSession = detectNestedAgentSession();
+
 function isMode(value: unknown): value is Mode {
 	return value === 'allow' || value === 'confirm' || value === 'deny';
+}
+
+function isOmpReadOnly(args: string[]): boolean {
+	return args.length > 0 && args.every((arg) => arg === '--version' || arg === '-v' || arg === '--help' || arg === '-h');
 }
 
 function resolveConfigPath(): string {
@@ -338,11 +379,22 @@ function classifyGh(args: string[]): Verdict {
 	return subcommand !== undefined && readSubcommands[subcommand] === true ? 'read' : 'write';
 }
 
+type ShellSegment = { text: string; start: number };
+
 function splitShellSegments(command: string): string[] {
-	const segments: string[] = [];
+	return splitShellSegmentsWithRanges(command).map((segment) => segment.text);
+}
+
+function splitShellSegmentsWithRanges(command: string): ShellSegment[] {
+	const segments: ShellSegment[] = [];
 	let current = '';
+	let currentStart = 0;
 	let quote: string | undefined;
 	let escaped = false;
+	const push = () => {
+		if (current.trim().length > 0) segments.push({ text: current, start: currentStart });
+		current = '';
+	};
 	for (let index = 0; index < command.length; index++) {
 		const ch = command[index]!;
 		if (escaped) {
@@ -370,33 +422,45 @@ function splitShellSegments(command: string): string[] {
 			continue;
 		}
 		if (ch === '\n' || ch === ';') {
-			segments.push(current);
-			current = '';
+			push();
+			currentStart = index + 1;
 			continue;
 		}
 		if ((ch === '&' && command[index + 1] === '&') || (ch === '|' && command[index + 1] === '|')) {
-			segments.push(current);
-			current = '';
+			push();
 			index++;
+			currentStart = index + 1;
 			continue;
 		}
 		if (ch === '|') {
-			segments.push(current);
-			current = '';
+			push();
+			currentStart = index + 1;
 			continue;
 		}
 		current += ch;
 	}
-	segments.push(current);
-	return segments.filter((segment) => segment.trim().length > 0);
+	push();
+	return segments;
 }
 
+type ShellToken = { value: string; start: number; end: number };
+
 function tokenizeShell(segment: string): string[] {
-	const tokens: string[] = [];
+	return tokenizeShellTokens(segment, 0).map((token) => token.value);
+}
+
+function tokenizeShellTokens(segment: string, baseOffset: number): ShellToken[] {
+	const tokens: ShellToken[] = [];
 	let token = '';
 	let hasToken = false;
+	let tokenStart = -1;
 	let quote: string | undefined;
 	let escaped = false;
+	const begin = (index: number) => {
+		if (hasToken) return;
+		hasToken = true;
+		tokenStart = baseOffset + index;
+	};
 	for (let index = 0; index < segment.length; index++) {
 		const ch = segment[index]!;
 		if (escaped) {
@@ -405,7 +469,6 @@ function tokenizeShell(segment: string): string[] {
 				continue;
 			}
 			token += ch;
-			hasToken = true;
 			escaped = false;
 			continue;
 		}
@@ -426,27 +489,29 @@ function tokenizeShell(segment: string): string[] {
 		}
 		if (ch === '\\') {
 			escaped = true;
-			hasToken = true;
+			begin(index);
 			continue;
 		}
 		if (ch === "'" || ch === '"') {
 			quote = ch;
-			hasToken = true;
+			begin(index);
 			continue;
 		}
 		if (ch === '#' && !hasToken) break;
 		if (/\s/.test(ch)) {
 			if (hasToken) {
-				tokens.push(token);
+				tokens.push({ value: token, start: tokenStart, end: baseOffset + index });
 				token = '';
 				hasToken = false;
+				tokenStart = -1;
 			}
 			continue;
 		}
+		begin(index);
 		token += ch;
 		hasToken = true;
 	}
-	if (hasToken) tokens.push(token);
+	if (hasToken) tokens.push({ value: token, start: tokenStart, end: baseOffset + segment.length });
 	return tokens;
 }
 
@@ -469,7 +534,7 @@ function classifyArgv(argv: string[]): Verdict {
 	const args = argv.slice(1);
 	if (name === 'git') return classifyGit(args);
 	if (name === 'gh') return classifyGh(args);
-	if (name === 'omp') return args[0] === 'commit' ? 'write' : 'read';
+	if (name === 'omp') return isOmpReadOnly(args) ? 'read' : 'write';
 	return 'read';
 }
 
@@ -485,7 +550,7 @@ function classifyShellCommand(command: string): Verdict {
 		} else if (executable.name === 'gh') {
 			if (classifyGh(executable.args) === 'write') return 'write';
 		} else if (executable.name === 'omp') {
-			if (executable.args[0] === 'commit') return 'write';
+			if (!isOmpReadOnly(executable.args)) return 'write';
 		}
 	}
 	return 'read';
@@ -623,12 +688,15 @@ function parseArrayLiteral(expr: string): string[] | undefined {
 	return values;
 }
 
-function parseCall(code: string, openParenIndex: number): { raw: string; args: string[] } | undefined {
+type ArgRange = { start: number; end: number };
+
+function parseCall(code: string, openParenIndex: number): { raw: string; args: string[]; argRanges: ArgRange[] } | undefined {
 	let depth = 0;
 	let quote: string | undefined;
 	let escaped = false;
 	let argStart = openParenIndex + 1;
 	const args: string[] = [];
+	const argRanges: ArgRange[] = [];
 	for (let index = openParenIndex; index < code.length; index++) {
 		const ch = code[index]!;
 		if (escaped) {
@@ -655,12 +723,14 @@ function parseCall(code: string, openParenIndex: number): { raw: string; args: s
 			depth--;
 			if (depth === 0 && ch === ')') {
 				args.push(code.slice(argStart, index));
-				return { raw: code.slice(openParenIndex, index + 1), args };
+				argRanges.push({ start: argStart, end: index });
+				return { raw: code.slice(openParenIndex, index + 1), args, argRanges };
 			}
 			continue;
 		}
 		if (ch === ',' && depth === 1) {
 			args.push(code.slice(argStart, index));
+			argRanges.push({ start: argStart, end: index });
 			argStart = index + 1;
 		}
 	}
@@ -739,8 +809,391 @@ function classifyEvalCode(code: string): Verdict {
 			if (verdict === 'unparsed') hasUnparsedCall = true;
 		}
 	}
-	if (hasUnparsedCall && /\b(?:git|gh)\b|\bomp\s+commit\b/.test(code)) return 'write';
+	if (hasUnparsedCall && /\b(?:git|gh|omp)\b/.test(code)) return 'write';
 	return 'read';
+}
+
+type TextEdit = { start: number; end: number; text: string };
+type CommitMessageTarget = { message: string; rewrite: (message: string) => string };
+type CommitApproval = { message: string; revise: (message: string) => Record<string, unknown> };
+type GateResult = { block: true; reason: string } | { input: Record<string, unknown> } | undefined;
+type ShellCommitPartKind = 'separate' | 'inline-long' | 'inline-short' | 'file' | 'file-inline';
+type ShellCommitPart = {
+	optionStart: number;
+	optionEnd: number;
+	valueStart: number;
+	valueEnd: number;
+	value: string;
+	kind: ShellCommitPartKind;
+};
+
+function applyEdits(text: string, edits: TextEdit[]): string {
+	const sorted = [...edits].sort((a, b) => b.start - a.start);
+	let revised = text;
+	for (const edit of sorted) revised = revised.slice(0, edit.start) + edit.text + revised.slice(edit.end);
+	return revised;
+}
+
+function shellQuote(value: string): string {
+	if (value.length === 0) return "''";
+	if (/^[A-Za-z0-9_@%+=:,./-]+$/.test(value)) return value;
+	return `'${value.replace(/'/g, "'\\''")}'`;
+}
+
+function readMessageFile(token: ShellToken): string | undefined {
+	if (token.value === '-') return undefined;
+	const file = token.value.replace(/^~(?=[/\\]|$)/, () => os.homedir());
+	try {
+		return fs.readFileSync(path.resolve(file), 'utf8');
+	} catch {
+		return undefined;
+	}
+}
+
+function rewriteShellCommit(command: string, parts: ShellCommitPart[], edited: string): string {
+	const edits: TextEdit[] = [];
+	const quoted = shellQuote(edited);
+	parts.forEach((part, index) => {
+		if (index === 0) {
+			if (part.kind === 'separate') {
+				edits.push({ start: part.valueStart, end: part.valueEnd, text: quoted });
+			} else if (part.kind === 'inline-long') {
+				edits.push({ start: part.valueStart, end: part.valueEnd, text: quoted });
+			} else if (part.kind === 'inline-short') {
+				edits.push({ start: part.optionStart, end: part.optionEnd, text: `-m ${quoted}` });
+			} else if (part.kind === 'file') {
+				edits.push({ start: part.optionStart, end: part.valueEnd, text: `-m ${quoted}` });
+			} else {
+				edits.push({ start: part.optionStart, end: part.optionEnd, text: `-m ${quoted}` });
+			}
+			return;
+		}
+		if (part.kind === 'separate') {
+			edits.push({ start: part.valueStart, end: part.valueEnd, text: "''" });
+		} else if (part.kind === 'inline-long') {
+			edits.push({ start: part.optionStart, end: part.optionEnd, text: "--message=''" });
+		} else if (part.kind === 'inline-short') {
+			edits.push({ start: part.optionStart, end: part.optionEnd, text: "-m ''" });
+		} else if (part.kind === 'file') {
+			edits.push({ start: part.optionStart, end: part.valueEnd, text: '' });
+		} else {
+			edits.push({ start: part.optionStart, end: part.optionEnd, text: '' });
+		}
+	});
+	return applyEdits(command, edits);
+}
+
+function extractShellCommit(command: string): CommitMessageTarget | undefined {
+	for (const segment of splitShellSegmentsWithRanges(command)) {
+		const tokens = tokenizeShellTokens(segment.text, segment.start);
+		if (tokens.length === 0) continue;
+		let execIndex = 0;
+		while (execIndex < tokens.length && /^[A-Za-z_][A-Za-z0-9_]*=/.test(tokens[execIndex]!.value)) execIndex++;
+		if (execIndex >= tokens.length || executableName(tokens[execIndex]!.value) !== 'git') continue;
+		const args = tokens.slice(execIndex + 1);
+		if (classifyGit(args.map((token) => token.value)) !== 'write') continue;
+		let argIndex = 0;
+		while (argIndex < args.length) {
+			const value = args[argIndex]!.value;
+			if (value === '--') {
+				argIndex++;
+				break;
+			}
+			if (!value.startsWith('-') || value === '-') break;
+			if (value.includes('=')) {
+				argIndex++;
+				continue;
+			}
+			argIndex += GIT_OPTIONS_WITH_VALUE[value] === true ? 2 : 1;
+		}
+		if (argIndex >= args.length || args[argIndex]!.value !== 'commit') continue;
+		const commitArgs = args.slice(argIndex + 1);
+		const parts: ShellCommitPart[] = [];
+		for (let index = 0; index < commitArgs.length; index++) {
+			const token = commitArgs[index]!;
+			const raw = command.slice(token.start, token.end);
+			if (token.value === '-m' || token.value === '--message') {
+				const valueToken = commitArgs[index + 1];
+				if (!valueToken) continue;
+				parts.push({
+					optionStart: token.start,
+					optionEnd: token.end,
+					valueStart: valueToken.start,
+					valueEnd: valueToken.end,
+					value: valueToken.value,
+					kind: 'separate',
+				});
+				index++;
+				continue;
+			}
+			if (token.value === '-F' || token.value === '--file') {
+				const valueToken = commitArgs[index + 1];
+				if (!valueToken) continue;
+				const content = readMessageFile(valueToken);
+				if (content === undefined) continue;
+				parts.push({
+					optionStart: token.start,
+					optionEnd: token.end,
+					valueStart: valueToken.start,
+					valueEnd: valueToken.end,
+					value: content,
+					kind: 'file',
+				});
+				index++;
+				continue;
+			}
+			if (token.value.startsWith('--message=') && raw.startsWith('--message=')) {
+				parts.push({
+					optionStart: token.start,
+					optionEnd: token.end,
+					valueStart: token.start + '--message='.length,
+					valueEnd: token.end,
+					value: token.value.slice('--message='.length),
+					kind: 'inline-long',
+				});
+				continue;
+			}
+			if (token.value.startsWith('--file=') && raw.startsWith('--file=')) {
+				const content = readMessageFile({ ...token, value: token.value.slice('--file='.length) });
+				if (content === undefined) continue;
+				parts.push({
+					optionStart: token.start,
+					optionEnd: token.end,
+					valueStart: token.start,
+					valueEnd: token.end,
+					value: content,
+					kind: 'file-inline',
+				});
+				continue;
+			}
+			if (token.value.startsWith('-F') && token.value.length > 2 && raw.startsWith('-F')) {
+				const content = readMessageFile({ ...token, value: token.value.slice(2) });
+				if (content === undefined) continue;
+				parts.push({
+					optionStart: token.start,
+					optionEnd: token.end,
+					valueStart: token.start,
+					valueEnd: token.end,
+					value: content,
+					kind: 'file-inline',
+				});
+				continue;
+			}
+			if (/^-[A-Za-z]*m$/.test(token.value) && token.value !== '-m') {
+				const valueToken = commitArgs[index + 1];
+				if (!valueToken) continue;
+				parts.push({
+					optionStart: token.start,
+					optionEnd: token.end,
+					valueStart: valueToken.start,
+					valueEnd: valueToken.end,
+					value: valueToken.value,
+					kind: 'separate',
+				});
+				index++;
+				continue;
+			}
+			if (token.value.startsWith('-m') && token.value.length > 2 && raw.startsWith('-m')) {
+				parts.push({
+					optionStart: token.start,
+					optionEnd: token.end,
+					valueStart: token.start + 2,
+					valueEnd: token.end,
+					value: token.value.slice(2),
+					kind: 'inline-short',
+				});
+			}
+		}
+		if (parts.length === 0) continue;
+		const message = parts.map((part) => part.value).join('\n\n');
+		return { message, rewrite: (edited) => rewriteShellCommit(command, parts, edited) };
+	}
+	return undefined;
+}
+
+type ArgvCommitPart = { index: number; value: string; kind: 'separate' | 'inline' };
+type ArgvCommitTarget = { message: string; rewrite: (message: string) => string[] };
+
+function extractArgvCommit(argv: string[]): ArgvCommitTarget | undefined {
+	if (argv.length === 0 || executableName(argv[0]!) !== 'git') return undefined;
+	const args = argv.slice(1);
+	if (classifyGit(args) !== 'write') return undefined;
+	let index = 0;
+	while (index < args.length) {
+		const token = args[index]!;
+		if (token === '--') {
+			index++;
+			break;
+		}
+		if (!token.startsWith('-') || token === '-') break;
+		if (token.includes('=')) {
+			index++;
+			continue;
+		}
+		index += GIT_OPTIONS_WITH_VALUE[token] === true ? 2 : 1;
+	}
+	if (index >= args.length || args[index] !== 'commit') return undefined;
+	const parts: ArgvCommitPart[] = [];
+	for (let position = index + 1; position < args.length; position++) {
+		const token = args[position]!;
+		if (token === '-m' || token === '--message') {
+			const value = args[position + 1];
+			if (value === undefined) continue;
+			parts.push({ index: position + 1, value, kind: 'separate' });
+			position++;
+			continue;
+		}
+		if (token.startsWith('--message=')) {
+			parts.push({ index: position, value: token.slice('--message='.length), kind: 'inline' });
+			continue;
+		}
+		if (/^-[A-Za-z]*m$/.test(token) && token !== '-m') {
+			const value = args[position + 1];
+			if (value === undefined) continue;
+			parts.push({ index: position + 1, value, kind: 'separate' });
+			position++;
+			continue;
+		}
+		if (token.startsWith('-m') && token.length > 2) {
+			parts.push({ index: position, value: token.slice(2), kind: 'inline' });
+		}
+	}
+	if (parts.length === 0) return undefined;
+	const message = parts.map((part) => part.value).join('\n\n');
+	return {
+		message,
+		rewrite: (edited) => {
+			const next = [...argv];
+			parts.forEach((part, partIndex) => {
+				const value = partIndex === 0 ? edited : '';
+				const absolute = 1 + part.index;
+				next[absolute] = part.kind === 'separate' ? value : `--message=${value}`;
+			});
+			return next;
+		},
+	};
+}
+
+function trimmedArgument(code: string, range: ArgRange): { start: number; end: number; text: string } | undefined {
+	const raw = code.slice(range.start, range.end);
+	const leading = raw.length - raw.trimStart().length;
+	const trailing = raw.length - raw.trimEnd().length;
+	if (leading + trailing >= raw.length) return undefined;
+	const start = range.start + leading;
+	const end = range.end - trailing;
+	return { start, end, text: code.slice(start, end) };
+}
+
+function extractEvalCommit(code: string): CommitMessageTarget | undefined {
+	const directPattern = /\bcommit\s*(?:\.\s*draft\s*\([^)]*\))?\s*\.\s*commit\s*\(/g;
+	let match: RegExpExecArray | null;
+	while ((match = directPattern.exec(code)) !== null) {
+		const openParen = match.index + match[0].length - 1;
+		const call = parseCall(code, openParen);
+		if (!call) continue;
+		const firstRange = call.argRanges[0];
+		if (!firstRange) continue;
+		const arg = trimmedArgument(code, firstRange);
+		if (!arg) continue;
+		const message = parseStringLiteral(arg.text);
+		if (message === undefined) continue;
+		return {
+			message,
+			rewrite: (edited) => applyEdits(code, [{ start: arg.start, end: arg.end, text: JSON.stringify(edited) }]),
+		};
+	}
+	const templatePatterns = [
+		/(?<![.\w$])(sh)\s*`((?:\\[\s\S]|[^\\`])*)`/g,
+		/(Bun\s*\.\s*\$)\s*`((?:\\[\s\S]|[^\\`])*)`/g,
+	];
+	for (const pattern of templatePatterns) {
+		let templateMatch: RegExpExecArray | null;
+		while ((templateMatch = pattern.exec(code)) !== null) {
+			const body = templateMatch[2] ?? '';
+			if (body.includes('${')) continue;
+			const target = extractShellCommit(decodeEscapes(body));
+			if (!target) continue;
+			const expressionStart = templateMatch.index;
+			const expressionEnd = expressionStart + templateMatch[0].length;
+			const prefix = templateMatch[1]!;
+			return {
+				message: target.message,
+				rewrite: (edited) =>
+					applyEdits(code, [
+						{
+							start: expressionStart,
+							end: expressionEnd,
+							text: `${prefix}(${JSON.stringify(target.rewrite(edited))})`,
+						},
+					]),
+			};
+		}
+	}
+	const callPatterns: { pattern: RegExp; kind: string }[] = [
+		{ pattern: /(?<![.\w$])sh\s*\(/g, kind: 'sh' },
+		{ pattern: /\bos\s*\.\s*system\s*\(/g, kind: 'os.system' },
+		{ pattern: /\bsubprocess\s*\.\s*(?:run|Popen|call|check_output|check_call)\s*\(/g, kind: 'subprocess' },
+		{ pattern: /\bchild_process\s*\.\s*(execFile|exec|spawn)\s*\(/g, kind: 'child_process' },
+	];
+	for (const { pattern, kind } of callPatterns) {
+		let callMatch: RegExpExecArray | null;
+		while ((callMatch = pattern.exec(code)) !== null) {
+			const openParen = callMatch.index + callMatch[0].length - 1;
+			const call = parseCall(code, openParen);
+			if (!call) continue;
+			const firstRange = call.argRanges[0];
+			if (!firstRange) continue;
+			const arg = trimmedArgument(code, firstRange);
+			if (!arg) continue;
+			const stringValue = parseStringLiteral(arg.text);
+			if (stringValue !== undefined) {
+				if (arg.text.startsWith('`') && arg.text.includes('${')) continue;
+				const target = extractShellCommit(stringValue);
+				if (target) {
+					return {
+						message: target.message,
+						rewrite: (edited) =>
+							applyEdits(code, [{ start: arg.start, end: arg.end, text: JSON.stringify(target.rewrite(edited)) }]),
+					};
+				}
+			}
+			const array = parseArrayLiteral(arg.text);
+			if (array) {
+				const target = extractArgvCommit(array);
+				if (target) {
+					return {
+						message: target.message,
+						rewrite: (edited) =>
+							applyEdits(code, [
+								{ start: arg.start, end: arg.end, text: JSON.stringify(target.rewrite(edited)) },
+							]),
+					};
+				}
+			}
+			if (kind === 'child_process' && stringValue !== undefined) {
+				const secondRange = call.argRanges[1];
+				if (!secondRange) continue;
+				const secondArg = trimmedArgument(code, secondRange);
+				if (!secondArg) continue;
+				const arrayArg = parseArrayLiteral(secondArg.text);
+				if (!arrayArg || executableName(stringValue) !== 'git') continue;
+				const target = extractArgvCommit([stringValue, ...arrayArg]);
+				if (!target) continue;
+				return {
+					message: target.message,
+					rewrite: (edited) =>
+						applyEdits(code, [
+							{
+								start: secondArg.start,
+								end: secondArg.end,
+								text: JSON.stringify(target.rewrite(edited).slice(1)),
+							},
+						]),
+				};
+			}
+		}
+	}
+	return undefined;
 }
 
 function summarize(label: string): string {
@@ -805,7 +1258,10 @@ export default function (pi: ExtensionAPI) {
 		updateStatus(ctx, initial);
 	}
 
-	async function gate(ctx: ExtensionContext, summary: string) {
+	async function gate(ctx: ExtensionContext, summary: string, commit?: CommitApproval): Promise<GateResult> {
+		if (nestedAgentSession) {
+			return { block: true, reason: 'Git/GitHub write blocked by git-guard: nested agent session' };
+		}
 		const mode = modeFor(ctx);
 		if (mode === 'allow') return undefined;
 		if (mode === 'deny') {
@@ -814,7 +1270,15 @@ export default function (pi: ExtensionAPI) {
 		if (!ctx.hasUI || typeof ctx.ui?.confirm !== 'function') {
 			return { block: true, reason: 'Git/GitHub write requires approval, but no interactive UI is available' };
 		}
-		const approved = await ctx.ui.confirm('Git/GitHub write', summary, { approval: true });
+		if (commit && typeof ctx.ui?.editor === 'function') {
+			const edited = await ctx.ui.editor('Git/GitHub commit', commit.message, undefined, { promptStyle: true });
+			if (edited === undefined) return { block: true, reason: 'Git/GitHub write was not approved by the user' };
+			if (edited.trim().length === 0) return { block: true, reason: 'Commit message cannot be empty' };
+			if (edited !== commit.message) return { input: commit.revise(edited) };
+			return undefined;
+		}
+		const detail = commit ? `${summary}\n\nCommit message:\n${commit.message}` : summary;
+		const approved = await ctx.ui.confirm('Git/GitHub write', detail, { approval: true });
 		if (!approved) return { block: true, reason: 'Git/GitHub write was not approved by the user' };
 		return undefined;
 	}
@@ -834,12 +1298,20 @@ export default function (pi: ExtensionAPI) {
 		if (event.toolName === 'bash') {
 			const command = input.command;
 			if (typeof command !== 'string' || classifyShellCommand(command) !== 'write') return;
-			return gate(ctx, summarize(command));
+			const target = extractShellCommit(command);
+			const commit = target
+				? { message: target.message, revise: (edited: string) => ({ ...input, command: target.rewrite(edited) }) }
+				: undefined;
+			return gate(ctx, summarize(command), commit);
 		}
 		if (event.toolName === 'eval') {
 			const code = input.code;
 			if (typeof code !== 'string' || classifyEvalCode(code) !== 'write') return;
-			return gate(ctx, summarize(code));
+			const target = extractEvalCommit(code);
+			const commit = target
+				? { message: target.message, revise: (edited: string) => ({ ...input, code: target.rewrite(edited) }) }
+				: undefined;
+			return gate(ctx, summarize(code), commit);
 		}
 		if (event.toolName === 'github') {
 			const op = input.op;
@@ -851,7 +1323,11 @@ export default function (pi: ExtensionAPI) {
 			const content = input.content;
 			if (!isProcServicePath(pathValue) || typeof content !== 'string' || content.trim().length === 0) return;
 			if (classifyShellCommand(content) !== 'write' && classifyEvalCode(content) !== 'write') return;
-			return gate(ctx, summarize(content));
+			const target = extractShellCommit(content) ?? extractEvalCommit(content);
+			const commit = target
+				? { message: target.message, revise: (edited: string) => ({ ...input, content: target.rewrite(edited) }) }
+				: undefined;
+			return gate(ctx, summarize(content), commit);
 		}
 	});
 
